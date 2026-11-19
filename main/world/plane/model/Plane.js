@@ -9,6 +9,12 @@ export class Plane {
         this.dirtyBoxes = new Set();
     }
 
+    add(square, toBox) {
+        this.move(square, toBox, null);
+    }
+    delete(square, fromBox) {
+        this.move(square, null, fromBox);
+    }
     move(square, toBox, fromBox) {
         if (fromBox) {
             fromBox.squares[square.PID] = null;

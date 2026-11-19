@@ -8,9 +8,10 @@ import { Square } from "./Square.js";
 export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
-        this.PID = 1;
+        this.PID = 11;
         this.colorBaseArr = [[[201, 144, 98], [61, 45, 33], [139, 76, 51]], [[60, 71, 134], [3, 0, 3], [130, 130, 151]]];
         this.lfr = 1;
+        this.gravity = false;
         this.processMaterialConfig(materialConfig);
         this.randomize();
         this.processColor();
@@ -32,7 +33,12 @@ export class LiveSquare extends Square {
         this.offsetHue = materialConfig.offsetHue;
         this.offsetSaturation = materialConfig.offsetSaturation;
         this.offsetValue = materialConfig.offsetValue;
+        //
+        if (this.type >= 1) {
+            this.gravity = true;
+        }
     }
+    
 
     processColor() {
         this.colorSand = multiplyVectorByScalarCopy(this.colorBaseArr[this.type][0], this.sand);
@@ -49,7 +55,7 @@ export class LiveSquare extends Square {
     }
 
     processLighting(box) {
-        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), 1);
+        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
 
     randomize() {
@@ -70,7 +76,7 @@ export class LiveSquare extends Square {
     }
 
     gravityPhysics(box, plane) {
-        if (this.type >= 1) {
+        if (this.gravity >= 1) {
             return;
         }
         let nbBot = box.nbBot(plane, true);

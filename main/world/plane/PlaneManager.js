@@ -7,6 +7,8 @@ import { LiveSquare } from "./model/square/LiveSquare.js";
 import { StaticSquare } from "./model/square/StaticSquare.js";
 import { StaticLightSource } from "./model/lighting/lightSource/StaticLightSource.js";
 import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLightSource.js";
+import { Square } from "./model/square/Square.js";
+import { WaterSquare } from "./model/square/WaterSquare.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -126,11 +128,22 @@ export class PlaneManager extends RuntimeComponent {
                         this.activePlane().move(box.squares[this.mcc.plane.active], null, box);
                     }
                 } else {
-                    this.activePlane().move(new LiveSquare(this.__sx, this.__sy, this.mcc.live.materialConfig), box, null)
+                    let newSq;
+                    switch (this.mcc.live.materialConfig.type) {
+                        case 2:
+                            newSq = new WaterSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
+                            break;
+                        case 0:
+                        case 1:
+                            newSq = new LiveSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
+                            break;
+                        default:
+                            newSq = new Square(this.__sx, this.__sy);
+                    }
+                    this.activePlane().add(newSq, box);
                 }
                 break;
             case 1:
-            default:
                 if (this.mouseManager.isButtonPressed(2)) {
                     if (box.lightSource != null) {
                         box.lightSource.destroy(this.activePlane());
@@ -142,6 +155,8 @@ export class PlaneManager extends RuntimeComponent {
                     }
                 }
                 break;
+            default:
+                return;
         }
     }
 

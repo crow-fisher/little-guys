@@ -66,9 +66,14 @@ export class ManipulationComponent extends Component {
             () => this.gcoLive().materialConfig.type == 0, (v) => this.gcoLive().materialConfig.type = 0,
             "soil", () => "#744b22", () => "#9b6630"));
 
+
         rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
             () => this.gcoLive().materialConfig.type == 1, (v) => this.gcoLive().materialConfig.type = 1,
-            "rock", () => "#5c5752", () => "#d3c7bb"));
+            "rock", () => "#2a615a", () => "#bbd3d0"));
+
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+            () => this.gcoLive().materialConfig.type == 2, (v) => this.gcoLive().materialConfig.type = 2,
+            "water", () => "#2a615a", () => "#bbd3d0"));
 
         let rowVisibilityMask = new Container(0);
         this.liveCC.addElement(rowVisibilityMask);

@@ -2,9 +2,10 @@ import { hsvToHex, rgbToRgba } from "../../../../color/color.js";
 
 export class Square {
     constructor(posX, posY) {
-        this.PID = -1;
+        this.PID = 1;
         this.posX = posX;
         this.posY = posY;
+        this.opacity = 1;
         this.width = 1;
         this.height = 1;
         this.renderColorRgb = [0, 0, 0];
