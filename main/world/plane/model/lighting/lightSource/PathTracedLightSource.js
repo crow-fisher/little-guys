@@ -21,7 +21,7 @@ export class PathTracedLightSource extends LightSource {
 
         for (let i = 0, b; i < ray.length; i++) {
             b = ray[i];
-            multiplyVectorByScalarDest(this.color, m, b.lightingSource.get(this.id));
+            multiplyVectorByScalarDest(this.color, this.color[3] * m, b.lightingSource.get(this.id));
             subtractVectorsDest(b.lightingSource.get(this.id), b.lightingSourcePrev.get(this.id), b.lightingSourceDelt.get(this.id));
             copyVecValue(b.lightingSource.get(this.id), b.lightingSourcePrev.get(this.id));
             addVectors(b.lighting, b.lightingSourceDelt.get(this.id));
