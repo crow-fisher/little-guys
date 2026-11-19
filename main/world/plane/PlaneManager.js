@@ -9,6 +9,7 @@ import { StaticLightSource } from "./model/lighting/lightSource/StaticLightSourc
 import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLightSource.js";
 import { Square } from "./model/square/Square.js";
 import { WaterSquare } from "./model/square/WaterSquare.js";
+import { SoilSquare } from "./model/square/SoilSquare.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -135,7 +136,7 @@ export class PlaneManager extends RuntimeComponent {
                             break;
                         case 0:
                         case 1:
-                            newSq = new LiveSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
+                            newSq = new SoilSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
                             break;
                         default:
                             newSq = new Square(this.__sx, this.__sy);

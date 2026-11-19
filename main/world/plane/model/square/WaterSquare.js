@@ -6,14 +6,9 @@ export class WaterSquare extends LiveSquare {
         super(posX, posY, materialConfig);
         this.opacity = .2;
         this.lfr = .41;
+        this.gravity = true;
     }
-    processMaterialConfig () {}
-    randomize () {}
     processColor () {
         this.colorRgb = [78, 201, 195]
-    }
-
-    update(box, planeManager) {
-        super.update(box, planeManager);
     }
 }

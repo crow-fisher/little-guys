@@ -9,17 +9,18 @@ export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
         this.PID = 11;
-        this.colorBaseArr = [[[201, 144, 98], [61, 45, 33], [139, 76, 51]], [[60, 71, 134], [3, 0, 3], [130, 130, 151]]];
         this.lfr = 1;
-        this.gravity = false;
         this.processMaterialConfig(materialConfig);
-        this.randomize();
         this.processColor();
+    }
+
+    processMaterialConfig(materialConfig) {
+        this.gravity = true;
     }
     update(box, planeManager) {
         super.update(box, planeManager);
-
         this.gravityPhysics(box, planeManager);
+        this.processLighting(box);
 
     }
     render(planeManager) {
@@ -27,38 +28,14 @@ export class LiveSquare extends Square {
         super.render(planeManager);
     }
 
-    processMaterialConfig(materialConfig) {
-        this.type = materialConfig.type;
-        this.sand = materialConfig.sand;
-        this.silt = materialConfig.silt;
-        this.clay = materialConfig.clay;
-        this.offsetHue = materialConfig.offsetHue;
-        this.offsetSaturation = materialConfig.offsetSaturation;
-        this.offsetValue = materialConfig.offsetValue;
-        //
-        if (this.type >= 1) {
-            this.gravity = true;
-        }
-    }
-    
-
     processColor() {
-        this.colorSand = multiplyVectorByScalarCopy(this.colorBaseArr[this.type][0], this.sand);
-        this.colorSilt = multiplyVectorByScalarCopy(this.colorBaseArr[this.type][1], this.silt);
-        this.colorClay = multiplyVectorByScalarCopy(this.colorBaseArr[this.type][2], this.clay);
-        this.colorRaw = [
-            this.colorSand[0] + this.colorSilt[0] + this.colorClay[0],
-            this.colorSand[1] + this.colorSilt[1] + this.colorClay[1],
-            this.colorSand[2] + this.colorSilt[2] + this.colorClay[2]
-        ]
-        this.colorHsv = rgb2hsv(...this.colorRaw)
-        this.colorHsvAdj = addVectors(this.colorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
-        this.colorRgb = hsvToRgb(...this.colorHsvAdj);
+        this.colorRgb = [25, 173, 173];
     }
+
     processLighting(box) {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
-    
+
     randomize() {
         let rand1 = (Math.random() - 0.5) * 0.4;
         let rand2 = (Math.random() - 0.5) * 0.4;
@@ -77,7 +54,7 @@ export class LiveSquare extends Square {
     }
 
     gravityPhysics(box, plane) {
-        if (this.gravity >= 1) {
+        if (!this.gravity) {
             return;
         }
         let nbBot = box.nbBot(plane, true);
