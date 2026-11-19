@@ -1,5 +1,4 @@
 import { rgbToRgba } from "../../../../color/color.js";
-import { copyVecValue } from "../../../../util/vector.js";
 import { Square } from "./Square.js";
 
 export class StaticSquare extends Square {

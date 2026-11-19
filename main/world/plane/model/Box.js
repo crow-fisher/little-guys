@@ -1,4 +1,3 @@
-
 export class Box {
     constructor(bid, posX, posY) {
         this.bid = bid;

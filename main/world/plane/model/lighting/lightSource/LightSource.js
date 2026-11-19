@@ -1,6 +1,6 @@
 import { rgbToRgba } from "../../../../../color/color.js";
 import { getDist } from "../../../../../common.js";
-import { addVectors, copyVecValue, multiplyVectorByScalarCopy, multiplyVectorByScalarDest, subtractVectors, subtractVectorsDest } from "../../../../../util/vector.js";
+import { multiplyVectorByScalarDest } from "../../../../../util/vector.js";
 
 export class LightSource {
     constructor(id, config) {

@@ -1,8 +1,7 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { hsvaToRgba, hsvToRgb, rgb2hsv } from "../../../../common.js";
 import { clamp } from "../../../../util/func.js";
-import { addVectors, multiplyVectorByScalar, multiplyVectorByScalarCopy, multiplyVectors, multiplyVectorsDest } from "../../../../util/vector.js";
+import { multiplyVectorsDest } from "../../../../util/vector.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {

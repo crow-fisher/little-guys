@@ -1,10 +1,9 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { hsvaToRgba, hsvToRgb, rgb2hsv } from "../../../../common.js";
+import { hsvToRgb, rgb2hsv } from "../../../../common.js";
 import { clamp } from "../../../../util/func.js";
-import { addVectors, multiplyVectorByScalar, multiplyVectorByScalarCopy, multiplyVectors, multiplyVectorsDest } from "../../../../util/vector.js";
+import { addVectors, multiplyVectorByScalarCopy, multiplyVectorsDest } from "../../../../util/vector.js";
 import { LiveSquare } from "./LiveSquare.js";
-import { Square } from "./Square.js";
 
 export class SoilSquare extends LiveSquare {
     constructor(posX, posY, materialConfig) {
