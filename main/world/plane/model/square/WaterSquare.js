@@ -12,4 +12,8 @@ export class WaterSquare extends LiveSquare {
     processColor () {
         this.colorRgb = [78, 201, 195]
     }
+
+    update(box, planeManager) {
+        super.update(box, planeManager);
+    }
 }

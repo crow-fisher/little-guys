@@ -14,7 +14,7 @@ export class StaticSquare extends Square {
     }
 
     updateColor() {
-        this.renderColorRgba = rgbToRgba(...this.renderColor);
+        // this.renderColorRgba = rgbToRgba(...this.renderColor);
     }
     
     render(planeManager) {

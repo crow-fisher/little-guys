@@ -8,18 +8,21 @@ export class Square {
         this.opacity = 1;
         this.width = 1;
         this.height = 1;
+        this.colorRgb = [173, 25, 173];
         this.renderColorRgb = [0, 0, 0];
-        this.renderColor = "rgba(173, 25, 173, 0.5)"; 
+        this.renderColor = "rgba(173, 25, 173, 0.5)";
         this.lfr = 0;
+        this.lastTick = Date.now();
     }
+
 
     destroy() {
         Object.keys(this).forEach((key) => this[key] = null);
     }
 
     update(box, planeManager) {
+        this.lastTick = Date.now();
     }
-    
     render(planeManager) {
         planeManager.canvasManager.context.fillStyle = this.renderColor;
         planeManager.canvasManager.renderSquare2D(this.posX, this.posY, this.width, this.height);

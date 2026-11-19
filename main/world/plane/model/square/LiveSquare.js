@@ -17,8 +17,10 @@ export class LiveSquare extends Square {
         this.processColor();
     }
     update(box, planeManager) {
+        super.update(box, planeManager);
+
         this.gravityPhysics(box, planeManager);
-        this.processLighting(box);
+
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
@@ -53,11 +55,10 @@ export class LiveSquare extends Square {
         this.colorHsvAdj = addVectors(this.colorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
         this.colorRgb = hsvToRgb(...this.colorHsvAdj);
     }
-
     processLighting(box) {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
-
+    
     randomize() {
         let rand1 = (Math.random() - 0.5) * 0.4;
         let rand2 = (Math.random() - 0.5) * 0.4;
