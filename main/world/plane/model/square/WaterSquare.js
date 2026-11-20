@@ -1,3 +1,4 @@
+import { Group } from "../Group.js";
 import { LiveSquare } from "./LiveSquare.js";
 
 export class WaterSquare extends LiveSquare {
@@ -7,34 +8,44 @@ export class WaterSquare extends LiveSquare {
         this.opacity = .2;
         this.lfr = .41;
         this.gravity = true;
-        
         this.lastWaterTick = 0;
     }
+
+
     update(box) {
         super.update(box);
         if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
             this.flowTick(box);
+        this.text = this.group.gid;
     }
     flowTick(box) {
-        box._lastWaterStep = 0;
-        this.discoverGroup(box);
-        box._lastWaterStep = 1;
-        this.apply
+        this.group = this.group ?? new Group(box.plane.gid++);
+        this.group.reset();
+        this.discoverGroup(box, this.group, box.plane.planeManager.mainManager.timeManager.curDate);
     }
 
-    discoverGroup(box) {
-        if (this.lastWaterTick == box.plane.planeManager.mainManager.timeManager.curDate) {
+    discoverGroup(box, group, tickTime) {
+        if (this.lastWaterTick == tickTime) {
             return;
         }
-        this.lastWaterTick = box.plane.planeManager.mainManager.timeManager.curDate;
-        this.nbLeft = box.nbLeft()?.squares.get(this.PID);
-        this.nbRight = box.nbRight()?.squares.get(this.PID);
-        this.nbBot = box.nbBot()?.squares.get(this.PID);
-        this.nbTop = box.nbTop()?.squares.get(this.PID);
-        this.nbLeft?.discoverGroup(box);
-        this.nbRight?.discoverGroup(box);
-        this.nbBot?.discoverGroup(box);
-        this.nbTop?.discoverGroup(box);
+        this.lastWaterTick = tickTime;
+        this.group = group;
+        group.addSquare(this);
+
+        this.nbLeft = box.nbLeft()
+        this.nbRight = box.nbRight()
+        this.nbBot = box.nbBot()
+        this.nbTop = box.nbTop()
+
+        this.nbLeftS = this.nbLeft?.squares.get(this.PID);
+        this.nbRightS = this.nbRight?.squares.get(this.PID);
+        this.nbBotS = this.nbBot?.squares.get(this.PID);
+        this.nbTopS = this.nbTop?.squares.get(this.PID);
+
+        this.nbLeftS?.discoverGroup(this.nbLeft, group, tickTime);
+        this.nbRightS?.discoverGroup(this.nbRight, group, tickTime);
+        this.nbBotS?.discoverGroup(this.nbBot, group, tickTime);
+        this.nbTopS?.discoverGroup(this.nbTop, group, tickTime);
     }
 
     processColor () {

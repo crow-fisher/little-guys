@@ -7,6 +7,7 @@ import { Square } from "./Square.js";
 export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
+        this.gravity = true;
         this.PID = 2.0;
         this.lfr = 1;
         this.processMaterialConfig(materialConfig);

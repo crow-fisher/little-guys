@@ -5,6 +5,7 @@ export class Plane {
         this.planeManager = planeManager;
         this.boxes = new Map();
         this.bid = 0;
+        this.gid = 0;
         this.tickBoxes = [];
         this.dirtyBoxes = new Set();
     }
