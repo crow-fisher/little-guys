@@ -17,12 +17,12 @@ export class Plane {
     }
     move(square, toBox, fromBox) {
         if (fromBox) {
-            fromBox.squares[square.PID] = null;
+            fromBox.squares.set(square.PID, null);
             this.dirtyBoxes.add(fromBox);
             fromBox.lfrSquare -= square.lfr;
         }
-        if (toBox && toBox.squares[square.PID] == null) {
-            toBox.squares[square.PID] = square;
+        if (toBox && toBox.squares.get(square.PID) == null) {
+            toBox.squares.set(square.PID, square);
             this.dirtyBoxes.add(toBox);
             toBox.lfrSquare += square.lfr;
         } else {
@@ -33,7 +33,7 @@ export class Plane {
     getBox(px, py, create = false) {
         this.boxes.set(px, this.boxes.get(px) ?? new Map());
         if (create && this.boxes.get(px).get(py) == null) {
-            this._b = new Box(this.bid++, px, py);
+            this._b = new Box(this, this.bid++, px, py);
             this.boxes.get(px).set(py, this._b);
             this.dirtyBoxes.add(this._b);
         } else {

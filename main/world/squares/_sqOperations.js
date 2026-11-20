@@ -20,7 +20,7 @@ function* getNeighbors(x, y) {
             
             let squares = getSquares(x + (i * dir), y + (j * dir));
             for (let i = 0; i < squares.length; i++) {
-                yield squares[i];
+                yield squares.get(i];
             };
         }
     }

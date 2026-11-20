@@ -1,5 +1,6 @@
 export class Box {
-    constructor(bid, posX, posY) {
+    constructor(plane, bid, posX, posY) {
+        this.plane = plane;
         this.bid = bid;
         this.posX = posX;
         this.posY = posY;
@@ -7,33 +8,32 @@ export class Box {
         this.lightingSource = new Map();
         this.lightingSourcePrev = new Map();
         this.lightingSourceDelt = new Map();
-        this.lighting = [.3, .3, .3];
-        this.squares = [];
+        this.lighting = [.7, .7, .7];
+        this.squares = new Map();
         this.lfrSquare = 0;
         this.lastTouched = Date.now();
     }
-    update(plane) {
-        this._ltt = plane.planeManager.mainManager.timeManager.curDate;
-        this.lightingHash = plane.lightingHash;
-        this.lightSource?.update(plane, this);
-        for (let i = 0; i < this.squares.length; i++) {
-            this.squares.at(i)?.update(this, plane);
-        }
+    update() {
+        this._ltt = this.plane.planeManager.mainManager.timeManager.curDate;
+        this.lightingHash = this.plane.lightingHash;
+        this.lightSource?.update(this.plane, this);
+        this.squares.values().forEach((sq) => sq?.update(this));
     }
     render(planeManager) {
-        for (let i = 0; i < this.squares.length; i++) {
-            this.squares.at(i)?.render(planeManager);
-        }
+        this.squares.values().forEach((sq) => sq?.render(planeManager));
         this.lightSource?.render(planeManager, this);
     }
-    nbLeft(plane, create = false) {
-        return plane.getBox(this.posX - 1, this.posY, create)
+    nbLeft(create = false) {
+        return this.plane.getBox(this.posX - 1, this.posY, create)
     }
-    nbRight(plane, create = false) {
-        return plane.getBox(this.posX + 1, this.posY, create)
+    nbRight(create = false) {
+        return this.plane.getBox(this.posX + 1, this.posY, create)
     }
-    nbBot(plane, create = false) {
-        return plane.getBox(this.posX, this.posY + 1, create)
+    nbBot(create = false) {
+        return this.plane.getBox(this.posX, this.posY + 1, create)
+    }
+    nbTop(create=false) {
+        return this.plane.getBox(this.posX, this.posY - 1, create)
     }
 
 }

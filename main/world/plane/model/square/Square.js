@@ -2,7 +2,7 @@ import { hsvToHex } from "../../../../color/color.js";
 
 export class Square {
     constructor(posX, posY) {
-        this.PID = 1;
+        this.PID = 0;
         this.posX = posX;
         this.posY = posY;
         this.opacity = 1;
@@ -20,8 +20,8 @@ export class Square {
         Object.keys(this).forEach((key) => this[key] = null);
     }
 
-    update(box, planeManager) {
-        this.lastTick = Date.now();
+    update(box) {
+        this.lastTick = box.plane.planeManager.mainManager.timeManager.curDate;
     }
     render(planeManager) {
         planeManager.canvasManager.context.fillStyle = this.renderColor;

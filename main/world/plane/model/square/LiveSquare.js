@@ -7,7 +7,7 @@ import { Square } from "./Square.js";
 export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
-        this.PID = 11;
+        this.PID = 2.0;
         this.lfr = 1;
         this.processMaterialConfig(materialConfig);
         this.processColor();
@@ -16,9 +16,9 @@ export class LiveSquare extends Square {
     processMaterialConfig(materialConfig) {
         this.gravity = true;
     }
-    update(box, planeManager) {
-        super.update(box, planeManager);
-        this.gravityPhysics(box, planeManager);
+    update(box) {
+        super.update(box);
+        this.gravityPhysics(box);
         this.processLighting(box);
 
     }
@@ -52,17 +52,15 @@ export class LiveSquare extends Square {
 
     }
 
-    gravityPhysics(box, plane) {
+    gravityPhysics(box) {
         if (!this.gravity) {
             return;
         }
-        let nbBot = box.nbBot(plane, true);
-        if (nbBot.squares[this.PID] == null) {
-            plane.move(this, nbBot, box)
+        let nbBot = box.nbBot(true);
+        if (nbBot.squares.get(this.PID) == null && nbBot.squares.get(Math.floor(this.PID)) == null) {
+            box.plane.move(this, nbBot, box)
             this.posY += 1;
         }
-
-
     }
 
 }   

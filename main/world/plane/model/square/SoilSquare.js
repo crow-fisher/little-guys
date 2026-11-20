@@ -8,7 +8,6 @@ import { LiveSquare } from "./LiveSquare.js";
 export class SoilSquare extends LiveSquare {
     constructor(posX, posY, materialConfig) {
         super(posX, posY, materialConfig);
-        this.PID = 11;
         this.processMaterialConfig(materialConfig);
         this.processColor();
 

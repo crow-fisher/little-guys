@@ -22,5 +22,8 @@
         "SKSC",
         "SKSM",
         "SKSO"
-    ]
+    ],
+	"editor.codeActionsOnSave": {
+		"source.organizeImports": "true"
+	}
 }
