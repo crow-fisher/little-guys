@@ -23,6 +23,7 @@ export class LiveSquare extends Square {
         super.update(box);
         this.processLighting(box);
         this.gravityPhysics(box);
+        this.text = Math.floor(this.posY);
 
     }
     render(planeManager) {
@@ -59,22 +60,31 @@ export class LiveSquare extends Square {
         if (!this.gravity) {
             return;
         }
-        let nbBot = box.nbBot(true);
-        let sqPid, sqPidFloor, sqBelow;
-        if ((sqPid = nbBot.squares.get(this.PID)) != null || (sqPidFloor = nbBot.squares.get(Math.floor(this.PID))) != null) {
+        let nbBot = box.nbBot(true),
+            sqPid = nbBot.squares.get(this.PID),
+            sqPidFloor = nbBot.squares.get(Math.floor(this.PID)),
             sqBelow = sqPid ?? sqPidFloor;
-            if (this.speedY > 0 && (this.posY % 1 >= sqBelow.posY % 1)) {
-                this.speedY = Math.min(this.speedY, sqBelow.speedY);
+
+        let a = Math.abs(this.speedY);
+        let nextY, nextBox, nextSqPid, nextSqPidFloor;
+        for (let i = this.speedY; i <= a; i++) {
+            nextY = this.posY + i;
+            nextBox = box.plane.getBox(this.posX, Math.floor(nextY), true);
+            nextSqPid = box.squares.get(this.PID);
+            nextSqPidFloor = box.squares.get(Math.floor(this.PID));
+            if (nextBox != box && (nextSqPid ?? nextSqPidFloor)) {
+                this.speedY = 0;
+                this.posY = Math.floor(this.posY);
+                break;
             } else {
-                this.speedY += .0001 * box.plane.planeManager.mainManager.timeManager.dt;
+                if ((Math.floor(nextY) != Math.floor(this.posY))) {
+                    box.plane.move(this, box, nextBox)
+                }
             }
-        } else {
-            this.speedY += .0001 * box.plane.planeManager.mainManager.timeManager.dt;
+            this.posY = nextY;
+            this.speedY += .001;
         }
-        this.posY += this.speedY * box.plane.planeManager.mainManager.timeManager.dt;
-        if (Math.floor(this.posY) != box.posY) {
-            box.plane.move(this, nbBot, box)
-        }
+
     }
 
 }   

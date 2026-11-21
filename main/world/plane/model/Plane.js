@@ -11,12 +11,12 @@ export class Plane {
     }
 
     add(square, toBox) {
-        this.move(square, toBox, null);
+        this.move(square, null, toBox);
     }
     delete(square, fromBox) {
-        this.move(square, null, fromBox);
+        this.move(square, fromBox, fromBox);
     }
-    move(square, toBox, fromBox) {
+    move(square, fromBox, toBox) {
         if (!square) {
             return;
         }
