@@ -13,15 +13,15 @@ export class WaterGroup {
         this.boxC.set(box.posY, this.boxC.get(box.posY) ?? new Set());
         this.boxC.get(box.posY).add(box);
 
-        this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set());
-        this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set());
-        this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set());
-        this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set());
+        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set()) : null;
+        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set()) : null;
+        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set()) : null;
+        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set()) : null;
 
-        square.nbLeftS == null ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
-        square.nbRightS == null ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
-        square.nbBotS == null ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
-        square.nbTopS == null ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
+        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
+        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
+        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
+        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
 
     }
 }

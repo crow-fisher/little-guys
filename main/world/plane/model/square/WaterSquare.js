@@ -16,24 +16,36 @@ export class WaterSquare extends LiveSquare {
         super.update(box);
         if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
             this.flowTick(box);
-        // this.text = this.waterGroup.gid;
+        this.text = this.posY;
     }
     flowTick(box) {
         this.waterGroup = this.waterGroup ?? new WaterGroup(box.plane.gid++);
         this.waterGroup.reset();
         this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
-        let candKeys = Array.from(this.waterGroup.boxC.keys()).sort();
+        
+        let candKeys = Array.from(this.waterGroup.boxC.keys()).sort((a, b) => a - b);
         let targKeys = Array.from(this.waterGroup.boxT.keys()).sort((a, b) => b - a);
 
         let i = 0;
         while (candKeys.length > i && targKeys.length > i) {
-            let candIter = this.waterGroup.boxC.get(candKeys.at(i)).values();
-            let targIter = this.waterGroup.boxT.get(targKeys.at(i)).values();
-            let candBox, targBox, sq;
-            while (!(candBox = candIter.next()).done && !((targBox = targIter.next())).done && (sq = candBox.value.squares.get(this.PID))) {
-                candBox.value.plane.move(candBox.value.squares.get(this.PID), targBox.value, candBox.value);
-            }
+            let candKey = candKeys.at(i);
+            let targKey = targKeys.at(i);
             i += 1;
+            if (targKey <= candKey) {
+                return;
+            }
+            let candIter = this.waterGroup.boxC.get(candKey).values();
+            let targIter = this.waterGroup.boxT.get(targKey).values();
+
+            let candBox, targBox, candSq;
+            while (
+                !(candBox = candIter.next()).done && 
+                !(targBox = targIter.next()).done &&
+                (candSq = candBox.value.squares.get(this.PID))) {
+                candBox.value.plane.move(candSq, targBox.value, candBox.value);
+                candSq.posX = targBox.value.posX;
+                candSq.posY = targBox.value.posY;
+            }
         }
         
     }
@@ -50,17 +62,22 @@ export class WaterSquare extends LiveSquare {
         this.nbBot = box.nbBot(true)
         this.nbTop = box.nbTop(true)
 
-        this.nbLeftS = this.nbLeft?.squares.get(this.PID);
-        this.nbRightS = this.nbRight?.squares.get(this.PID);
-        this.nbBotS = this.nbBot?.squares.get(this.PID);
-        this.nbTopS = this.nbTop?.squares.get(this.PID);
+        this.nbLeftW = this.nbLeft?.squares.get(this.PID)
+        this.nbRightW = this.nbRight?.squares.get(this.PID)
+        this.nbBotW = this.nbBot?.squares.get(this.PID)
+        this.nbTopW = this.nbTop?.squares.get(this.PID)
+
+        this.nbLeftS = this.nbLeft?.squares.get(Math.floor(this.PID))
+        this.nbRightS = this.nbRight?.squares.get(Math.floor(this.PID))
+        this.nbBotS = this.nbBot?.squares.get(Math.floor(this.PID))
+        this.nbTopS = this.nbTop?.squares.get(Math.floor(this.PID))
 
         group.addSquare(box, this);
 
-        this.nbLeftS?.discoverGroup(this.nbLeft, group, tickTime);
-        this.nbRightS?.discoverGroup(this.nbRight, group, tickTime);
-        this.nbBotS?.discoverGroup(this.nbBot, group, tickTime);
-        this.nbTopS?.discoverGroup(this.nbTop, group, tickTime);
+        this.nbLeftW?.discoverGroup(this.nbLeft, group, tickTime);
+        this.nbRightW?.discoverGroup(this.nbRight, group, tickTime);
+        this.nbBotW?.discoverGroup(this.nbBot, group, tickTime);
+        this.nbTopW?.discoverGroup(this.nbTop, group, tickTime);
     }
 
     processColor () {

@@ -17,6 +17,9 @@ export class Plane {
         this.move(square, null, fromBox);
     }
     move(square, toBox, fromBox) {
+        if (!square) {
+            return;
+        }
         if (fromBox) {
             fromBox.squares.set(square.PID, null);
             this.dirtyBoxes.add(fromBox);
