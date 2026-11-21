@@ -17,6 +17,9 @@ export class WaterSquare extends LiveSquare {
             this.flowTick(box);
     }
     flowTick(box) {
+        if (this.speedY > 0) {
+            return;
+        }
         this.waterGroup = this.waterGroup ?? new WaterGroup();
         this.waterGroup.reset(box.plane.gid++);
         
@@ -40,8 +43,9 @@ export class WaterSquare extends LiveSquare {
             while (
                 !(candBox = candIter.next()).done && 
                 !(targBox = targIter.next()).done &&
-                (candSq = candBox.value.squares.get(this.PID))) {
-                candBox.value.plane.move(candSq, targBox.value, candBox.value);
+                (candSq = candBox.value.squares.get(this.PID)) && 
+                Math.random() > .3) {
+                candBox.value.plane.move(candSq, candBox.value, targBox.value);
                 candSq.posX = targBox.value.posX;
                 candSq.posY = targBox.value.posY;
             }

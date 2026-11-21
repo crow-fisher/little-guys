@@ -23,7 +23,6 @@ export class LiveSquare extends Square {
         super.update(box);
         this.processLighting(box);
         this.gravityPhysics(box);
-        this.text = Math.floor(this.posY);
 
     }
     render(planeManager) {
@@ -70,19 +69,24 @@ export class LiveSquare extends Square {
         for (let i = this.speedY; i <= a; i++) {
             nextY = this.posY + i;
             nextBox = box.plane.getBox(this.posX, Math.floor(nextY), true);
-            nextSqPid = box.squares.get(this.PID);
-            nextSqPidFloor = box.squares.get(Math.floor(this.PID));
+            nextSqPid = nextBox.squares.get(this.PID);
+            nextSqPidFloor = nextBox.squares.get(Math.floor(this.PID));
             if (nextBox != box && (nextSqPid ?? nextSqPidFloor)) {
-                this.speedY = 0;
                 this.posY = Math.floor(this.posY);
-                break;
             } else {
                 if ((Math.floor(nextY) != Math.floor(this.posY))) {
                     box.plane.move(this, box, nextBox)
                 }
             }
             this.posY = nextY;
-            this.speedY += .001;
+            if (sqBelow == null) {
+                this.speedY += .1;
+            } else {
+                this.speedY = Math.min(this.speedY + .01, sqBelow.speedY)
+            }
+            if (!(sqPid ?? sqPidFloor)) {
+                this.speedY += .1;
+            }
         }
 
     }
