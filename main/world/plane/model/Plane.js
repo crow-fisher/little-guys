@@ -24,6 +24,11 @@ export class Plane {
             fromBox.squares.set(square.PID, null);
             this.dirtyBoxes.add(fromBox);
             fromBox.lfrSquare -= square.lfr;
+
+            if (square.posY < this.planeManager.cameraManager.windowHeightStart) {
+                square.destroy();
+                return;
+            }
         }
         if (toBox && toBox.squares.get(square.PID) == null) {
             toBox.squares.set(square.PID, square);

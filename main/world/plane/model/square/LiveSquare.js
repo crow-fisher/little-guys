@@ -10,6 +10,8 @@ export class LiveSquare extends Square {
         this.gravity = true;
         this.PID = 2.0;
         this.lfr = 1;
+        this.speedX = 0;
+        this.speedY = 0;
         this.processMaterialConfig(materialConfig);
         this.processColor();
     }
@@ -19,13 +21,13 @@ export class LiveSquare extends Square {
     }
     update(box) {
         super.update(box);
-        this.gravityPhysics(box);
         this.processLighting(box);
+        this.gravityPhysics(box);
 
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
-        super.render(planeManager);
+            super.render(planeManager);
     }
 
     processColor() {
@@ -58,9 +60,20 @@ export class LiveSquare extends Square {
             return;
         }
         let nbBot = box.nbBot(true);
-        if (nbBot.squares.get(this.PID) == null && nbBot.squares.get(Math.floor(this.PID)) == null) {
+        let sqPid, sqPidFloor, sqBelow;
+        if ((sqPid = nbBot.squares.get(this.PID)) != null || (sqPidFloor = nbBot.squares.get(Math.floor(this.PID))) != null) {
+            sqBelow = sqPid ?? sqPidFloor;
+            if (this.speedY > 0 && (this.posY % 1 >= sqBelow.posY % 1)) {
+                this.speedY = Math.min(this.speedY, sqBelow.speedY);
+            } else {
+                this.speedY += .0001 * box.plane.planeManager.mainManager.timeManager.dt;
+            }
+        } else {
+            this.speedY += .0001 * box.plane.planeManager.mainManager.timeManager.dt;
+        }
+        this.posY += this.speedY * box.plane.planeManager.mainManager.timeManager.dt;
+        if (Math.floor(this.posY) != box.posY) {
             box.plane.move(this, nbBot, box)
-            this.posY += 1;
         }
     }
 

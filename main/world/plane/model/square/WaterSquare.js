@@ -11,18 +11,17 @@ export class WaterSquare extends LiveSquare {
         this.lastWaterTick = 0;
     }
 
-
     update(box) {
         super.update(box);
         if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
             this.flowTick(box);
-        this.text = this.posY;
     }
     flowTick(box) {
-        this.waterGroup = this.waterGroup ?? new WaterGroup(box.plane.gid++);
-        this.waterGroup.reset();
-        this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
+        this.waterGroup = this.waterGroup ?? new WaterGroup();
+        this.waterGroup.reset(box.plane.gid++);
         
+        this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
+
         let candKeys = Array.from(this.waterGroup.boxC.keys()).sort((a, b) => a - b);
         let targKeys = Array.from(this.waterGroup.boxT.keys()).sort((a, b) => b - a);
 

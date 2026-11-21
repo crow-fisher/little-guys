@@ -9,8 +9,8 @@ export class TimeManager extends RuntimeComponent {
     constructor() {
         super();
         this.curDay = 100.2;
-        this.curDate = Date.now();
         this.dDay = 0;
+        this.curDate = Date.now();
         this.dt = 0;
         this.dtRolling = 0;
         this.curTimeScale = 1;

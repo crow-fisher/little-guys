@@ -1,10 +1,11 @@
 export class WaterGroup {
-    constructor(gid) {
-        this.gid = gid;
+    constructor() {
+        this.gid = 0;
         this.boxC = new Map();
         this.boxT = new Map();
     }
-    reset() {
+    reset(gid) {
+        this.gid = gid;
         this.boxC.clear();
         this.boxT.clear();
     }
