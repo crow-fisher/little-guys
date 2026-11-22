@@ -53,6 +53,7 @@ export class LiveSquare extends Square {
         if (sqBelow?.grounded) {
             this.posY = Math.min(this.posY, (Math.floor(this.posY) + .9999999999));
             this.grounded = true;
+            this.speedY = 0;
             return;
         }
         else {
