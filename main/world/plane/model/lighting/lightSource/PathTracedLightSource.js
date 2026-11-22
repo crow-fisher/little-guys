@@ -6,9 +6,9 @@ export class PathTracedLightSource extends LightSource {
     constructor(id, config) {
         super(id, config);
         this.numRays = 10;
+        this.strength = 1;
         this.raysSet = new Array(this.numRays);
         this.raysSort = new Map();
-
         this.raysQueue = new Set();
     }
 
@@ -17,7 +17,7 @@ export class PathTracedLightSource extends LightSource {
             getDist(a.posX, a.posY, box.posX, box.posY) -
             getDist(b.posX, b.posY, box.posX, box.posY)
         );
-        let m = .001;
+        let m = .001 * this.strength;;
 
         for (let i = 0, b; i < ray.length; i++) {
             b = ray[i];

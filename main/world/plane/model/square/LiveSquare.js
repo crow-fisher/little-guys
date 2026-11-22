@@ -39,23 +39,6 @@ export class LiveSquare extends Square {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
 
-    randomize() {
-        let rand1 = (Math.random() - 0.5) * 0.4;
-        let rand2 = (Math.random() - 0.5) * 0.4;
-        let rand3 = (Math.random() - 0.5) * 0.4;
-        this.clay *= (1 + rand1);
-        this.silt *= (1 + rand2);
-        this.sand *= (1 + rand3);
-        let sum = this.clay + this.silt + this.sand;
-        this.clay *= (1 / sum);
-        this.silt *= (1 / sum);
-        this.sand *= (1 / sum);
-        this.clay = clamp(this.clay);
-        this.silt = clamp(this.silt, 0, 1 - this.clay);
-        this.sand = 1 - (this.clay + this.silt);
-
-    }
-
     gravityPhysics(box) {
         if (!this.gravity) {
             this.grounded = true;
@@ -68,7 +51,7 @@ export class LiveSquare extends Square {
             sqBelow = sqPid ?? sqPidFloor;
 
         if (sqBelow?.grounded) {
-            this.posY = Math.floor(this.posY);
+            this.posY = Math.min(this.posY, (Math.floor(this.posY) + .9999999999));
             this.grounded = true;
             return;
         }

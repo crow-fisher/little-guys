@@ -13,7 +13,7 @@ export class Plane {
         this.tickBoxes = [];
         this.dirtyBoxes = new Set();
 
-        // this.initPlaneLightEmitters();
+        this.initPlaneLightEmitters();
     }
 
     updateLightEmitters() {
@@ -31,7 +31,9 @@ export class Plane {
             px = Math.floor(lerp(this.wws(), this.wwe(), (i / num)));
             py = this.whs() - 10;
             ls = new PathTracedLightSource(this.bid << 4 + i);
-            ls.color = [255, 255, 255];
+            ls.color = [1, 1, 1, 1];
+            ls.strength = 40;
+            ls.numRays = 70;
             box = this.getBox(px, py, true);
             box.lightSource = ls;
             sunLightEmitter.lightSourceBoxes.push(box);
@@ -86,7 +88,7 @@ export class Plane {
     update() {
         this.updateTickBoxes();
         this.updateBoxes();
-        // this.updateLightEmitters();
+        this.updateLightEmitters();
         this.dirtyBoxes.clear();
     }
 
