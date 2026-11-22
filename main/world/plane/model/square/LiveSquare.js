@@ -12,6 +12,7 @@ export class LiveSquare extends Square {
         this.lfr = 1;
         this.speedX = 0;
         this.speedY = 0;
+        this.grounded = false;
         this.processMaterialConfig(materialConfig);
         this.processColor();
     }
@@ -57,6 +58,31 @@ export class LiveSquare extends Square {
 
     gravityPhysics(box) {
         if (!this.gravity) {
+            this.grounded = true;
+            return;
+        }
+        let nbBot = box.nbBot(true),
+            sqPid = nbBot.squares.get(this.PID),
+            sqPidFloor = nbBot.squares.get(Math.floor(this.PID)),
+            sqBelow = sqPid ?? sqPidFloor;
+
+        if (sqBelow?.grounded) {
+            this.posY = Math.floor(this.posY);
+            this.grounded = true;
+            return;
+        }
+        else {
+            this.speedY += .01;
+        }
+        if (Math.ceil(this.speedY + this.posY) != Math.ceil(this.posY)) {
+            box.plane.move(this, box, nbBot);
+        }
+        this.posY += this.speedY;
+        // this.text = this.posY;
+
+    }
+    _gravityPhysics(box) {
+        if (!this.gravity) {
             return;
         }
         let nbBot = box.nbBot(true),
@@ -68,24 +94,24 @@ export class LiveSquare extends Square {
         let nextY, nextBox, nextSqPid, nextSqPidFloor;
         for (let i = this.speedY; i <= a; i++) {
             nextY = this.posY + i;
-            nextBox = box.plane.getBox(this.posX, Math.floor(nextY), true);
+            nextBox = box.plane.getBox(this.posX, Math.ceil(nextY), true);
             nextSqPid = nextBox.squares.get(this.PID);
             nextSqPidFloor = nextBox.squares.get(Math.floor(this.PID));
             if (nextBox != box && (nextSqPid ?? nextSqPidFloor)) {
-                this.posY = Math.floor(this.posY);
+                this.posY = Math.ceil(this.posY);
             } else {
-                if ((Math.floor(nextY) != Math.floor(this.posY))) {
+                if ((Math.ceil(nextY) != Math.ceil(this.posY))) {
                     box.plane.move(this, box, nextBox)
                 }
             }
             this.posY = nextY;
             if (sqBelow == null) {
-                this.speedY += .1;
+                this.speedY += .01;
             } else {
                 this.speedY = Math.min(this.speedY + .01, sqBelow.speedY)
             }
             if (!(sqPid ?? sqPidFloor)) {
-                this.speedY += .1;
+                this.speedY += .01;
             }
         }
 
