@@ -5,10 +5,9 @@ import { multiplyVectorByScalarDest } from "../../../../../util/vector.js";
 export class LightSource {
     constructor(id, config) {
         this.id = id;
-        this.color = structuredClone(config.colorConfig.rgbaArr);
+        this.color = structuredClone(config?.colorConfig?.rgbaArr) ?? [0, 0, 0];
         this.renderColor = rgbToRgba(...this.color, 0.1);
         this.init = 0;
-
         this.radSquared = 50000;
     }
 

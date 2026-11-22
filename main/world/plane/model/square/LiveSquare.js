@@ -59,6 +59,7 @@ export class LiveSquare extends Square {
     gravityPhysics(box) {
         if (!this.gravity) {
             this.grounded = true;
+            this.posY = Math.floor(this.posY);
             return;
         }
         let nbBot = box.nbBot(true),

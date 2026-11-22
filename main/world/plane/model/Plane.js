@@ -1,13 +1,42 @@
+import { lerp } from "../../../common.js";
 import { Box } from "./Box.js";
+import { LightEmitter } from "./lighting/lightEmitter/LightEmitter.js";
+import { PathTracedLightSource } from "./lighting/lightSource/PathTracedLightSource.js";
 
 export class Plane {
     constructor(planeManager) {
         this.planeManager = planeManager;
         this.boxes = new Map();
+        this.lightEmitters = [];
         this.bid = 0;
         this.gid = 0;
         this.tickBoxes = [];
         this.dirtyBoxes = new Set();
+
+        // this.initPlaneLightEmitters();
+    }
+
+    updateLightEmitters() {
+        this.lightEmitters.forEach((le) => le.update());
+    }
+
+    initPlaneLightEmitters() {
+        this.initSunLightEmitter();
+    }
+    initSunLightEmitter() {
+        let sunLightEmitter = new LightEmitter();
+        
+        let px, py, ls, box, num = 10;
+        for (let i = 0; i < num; i++) {
+            px = Math.floor(lerp(this.wws(), this.wwe(), (i / num)));
+            py = this.whs() - 10;
+            ls = new PathTracedLightSource(this.bid << 4 + i);
+            ls.color = [255, 255, 255];
+            box = this.getBox(px, py, true);
+            box.lightSource = ls;
+            sunLightEmitter.lightSourceBoxes.push(box);
+        }
+        this.lightEmitters.push(sunLightEmitter);
     }
 
     add(square, toBox) {
@@ -57,16 +86,30 @@ export class Plane {
     update() {
         this.updateTickBoxes();
         this.updateBoxes();
+        // this.updateLightEmitters();
         this.dirtyBoxes.clear();
+    }
+
+    wws() {
+        return this.planeManager.cameraManager.windowWidthStart;
+    }
+    wwe() {
+        return this.planeManager.cameraManager.windowWidthEnd;
+    }
+    whs() {
+        return this.planeManager.cameraManager.windowHeightStart;
+    }
+    whe() {
+        return this.planeManager.cameraManager.windowHeightEnd;
     }
 
     updateTickBoxes() {
         this.tickBoxes.length = 0;
         this.lightingHash = 0;
-        for (let i = this.planeManager.cameraManager.windowWidthStart; i <= this.planeManager.cameraManager.windowWidthEnd; i++) {
+        for (let i = this.wws(); i <= this.wwe(); i++) {
             if (this.boxes.get(i) == null)
                 continue;
-            for (let j = this.planeManager.cameraManager.windowHeightEnd; j >= this.planeManager.cameraManager.windowHeightStart; j--) {
+            for (let j = this.whe(); j >= this.whs(); j--) {
                 let b = this.getBox(i, j);
                 if (b) {
                     this.tickBoxes.push(b);
