@@ -3,7 +3,8 @@ import { loadGD, UI_SH_MINSIZE, UI_SH_DISTPOWERMULT, UI_SH_MAXLUMINENCE, UI_SH_M
 import { hsvToHex } from "../../../color/color.js";
 import { renderLine, renderPointLabel } from "../../../rendering/renderFunctions.js";
 import { CoordinateSet } from "../../../rendering/model/CoordinateSet.js";
-import { addScalarMultToVec3, addVec3Dest, addVec3MultDest, addVec3MultDestAdd, addVectors, copyVecValue, getVec3Length, getVec3LengthSquared, normalizeVec3 } from "../../../util/vector.js";
+import { addScalarMultToVec3, addVec3Dest, addVec3Mult, addVec3MultDest, addVec3MultDestAdd, addVectors, copyVecValue, getVec3Length, getVec3LengthSquared, normalizeVec3 } from "../../../util/vector.js";
+import { DO_K_RENDERMODE, DO_K_RENDERMODE_BWPRINT } from "../../../debugOptions.js";
 
 const Z_VISIBLE = 0b10;
 const FOV_VISIBLE = 0b01;
@@ -180,6 +181,11 @@ export class StarSector {
         star._opacity = this.processRange(star._relLumensRange, ...brightnessParams);
         if (star._opacity == 0) {
             return;
+        }
+        if (this.starManager.mainManager.debugOptions[DO_K_RENDERMODE] == DO_K_RENDERMODE_BWPRINT) {
+            let r = [255, 255, 255];
+            addVec3Mult(r, star.color, -1);
+            return rgbToRgba(...r, star._opacity);   
         }
         if (!renderMode) {
             return rgbToRgba(...star.color, star._opacity);
