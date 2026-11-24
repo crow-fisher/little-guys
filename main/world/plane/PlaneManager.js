@@ -183,6 +183,9 @@ export class PlaneManager extends RuntimeComponent {
         let cx = this.cameraManager.windowWidthStart + (px / this.cameraManager.totalWidth) * this.cameraManager.windowWidth;
         let cy = this.cameraManager.windowHeightStart + (py / this.cameraManager.totalHeight) * this.cameraManager.windowHeight;
 
+        
+        let points = new Set();
+
         for (let i = 0; i < this._s; i++) {
             for (let j = 0; j < this._s; j++) {
                 this._d = (i - (this._s / 2)) ** 2 + (j - (this._s / 2)) ** 2;
@@ -195,6 +198,11 @@ export class PlaneManager extends RuntimeComponent {
                 this.__sx = Math.floor(this._sx);
                 this.__sy = Math.floor(this._sy);
 
+                if (points.has(this.__sx << 8 + this.__sy << 4)) {
+                    continue;
+                }
+                points.add(this.__sx << 16 + this.__sy)
+                
                 this.brush(this.activePlane().getBox(this.__sx, this.__sy, true));
             }
         }

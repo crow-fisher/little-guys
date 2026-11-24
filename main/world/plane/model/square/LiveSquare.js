@@ -15,7 +15,6 @@ export class LiveSquare extends Square {
         this.speedEnd = [0, 0];
         this.grounded = false;
         this.processMaterialConfig(materialConfig);
-        this.processColor();
     }
 
     processMaterialConfig(materialConfig) {
@@ -53,17 +52,42 @@ export class LiveSquare extends Square {
         normalizeVec2Dest([this.posX, this.posY], this.speedNorm);
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick)
         addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
-        
+
         let next = box.plane.getBox(...this.speedEnd, true);
         let nextColSq = next.squares.get(this.PID) ?? next.squares.get(Math.floor(this.PID));
-        
-        if (nextColSq) {
-            this.posY = Math.floor(this.posY);
-            this.grounded = true;
+
+        if (next == box) {
+            this.posX = this.speedEnd[0];
+            this.posY = this.speedEnd[1];
+        } else {
+            if (nextColSq?.grounded) {
+                this.grounded = true;
+                this.speed = [0, 0];
+            } else {
+                this.posX = this.speedEnd[0];
+                this.posY = this.speedEnd[1];
+                box.plane.move(this, box, next);
+            }
+
         }
-        this.posX = this.speedEnd[0];
-        this.posY = this.speedEnd[1];
+
+
+        // if (nextColSq) {
+        //     if (!nextColSq.gravity) {
+        //         this.grounded = true;
+        //     } else {
+        //         // this.posX = this.speedEnd[0] * .1 + .90 * Math.floor(this.posX) + Math.min(this.posX % 1, nextColSq.posX % 1)
+        //         this.posY = this.posY;
+        //         this.speed[1] = Math.min(this.speed[1], nextColSq.speed[1]);
+        //     }
+        // } else {
+        //     this.posX = this.speedEnd[0];
+        //     this.posY = this.speedEnd[1];
+        // }
+
     }
+
+
 
 
 }   
