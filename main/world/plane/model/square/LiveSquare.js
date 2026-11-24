@@ -1,6 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { addVec2Dest, addVec3Dest, copyVecValue, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2Dest } from "../../../../util/vector.js";
+import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest } from "../../../../util/vector.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
@@ -17,6 +17,7 @@ export class LiveSquare extends Square {
 
     processMaterialConfig(materialConfig) {
         this.gravity = true;
+        this.grounded = true;
     }
     update(box) {
         super.update(box);
@@ -41,26 +42,38 @@ export class LiveSquare extends Square {
         if (!this.gravity) {
             return;
         }
-        this.speed[1] += .01;
+
+        if (this.grounded) {
+            this.grounded = false;
+        }
+
+        
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick)
         addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
 
         let next = box.plane.getBox(...this.speedEnd, true);
         let nextColSq = next.squares.get(this.PID) ?? next.squares.get(Math.floor(this.PID));
 
-        if (nextColSq == null) {
+        if (next == box) {
             this.posX = this.speedEnd[0];
             this.posY = this.speedEnd[1];
-            if (next != box) {
-                box.plane.move(this, box, next);
-            }
         } else {
-            if (getVec2LengthSquared(nextColSq.speed) == 0) {
-                this.speed = [0, -.01];
+            if (nextColSq == null) {
                 this.posX = this.speedEnd[0];
                 this.posY = this.speedEnd[1];
+                box.plane.move(this, box, next);
             } else {
+                if (nextColSq.grounded || !nextColSq.gravity) {
+                    this.speed = [0, 0];
+                    this.posY = Math.ceil(this.posY);
+                    this.grounded = true;
+                    return;
+                } else {
+                    multiplyVectorByScalar(this.speed, .8);
+                    return;
+                }
             }
         }
+        this.speed[1] += .01;
     }
 }

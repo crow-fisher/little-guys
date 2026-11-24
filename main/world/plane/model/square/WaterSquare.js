@@ -9,6 +9,7 @@ export class WaterSquare extends LiveSquare {
         this.lfr = .41;
         this.gravity = true;
         this.lastWaterTick = 0;
+        this.processColor();
     }
 
     update(box) {
