@@ -1,13 +1,14 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
 import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest } from "../../../../util/vector.js";
+import { PID_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
         this.gravity = true;
-        this.PID = 2.0;
+        this.PID = PID_LIVE_SQUARE;
         this.lfr = 1;
         this.speed = [0, 0];
         this.speedTick = [0, 0];

@@ -1,8 +1,9 @@
 import { hsvToHex } from "../../../../color/color.js";
+import { PID_SQUARE } from "../../const/squarePID.js";
 
 export class Square {
     constructor(posX, posY) {
-        this.PID = 0;
+        this.PID = PID_SQUARE;
         this.posX = posX;
         this.posY = posY;
         this.opacity = 1;

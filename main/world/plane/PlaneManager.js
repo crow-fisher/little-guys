@@ -8,6 +8,7 @@ import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLi
 import { Square } from "./model/square/Square.js";
 import { WaterSquare } from "./model/square/WaterSquare.js";
 import { SoilSquare } from "./model/square/SoilSquare.js";
+import { PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -153,6 +154,15 @@ export class PlaneManager extends RuntimeComponent {
                         box.lightSource = new PathTracedLightSource(this.lightSourceId++, this.mcc);
                     }
                 }
+                break;
+            
+            case 2:
+                // sound
+                let waterSq = box.squares.get(PID_WATER_LIVE_SQUARE);
+                if (waterSq == null)
+                    break;
+
+                waterSq.waterGroup?.addSound(box.posX, box.posY, 1, 1);
                 break;
             default:
                 return;

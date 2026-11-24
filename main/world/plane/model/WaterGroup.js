@@ -3,6 +3,7 @@ export class WaterGroup {
         this.gid = 0;
         this.boxC = new Map();
         this.boxT = new Map();
+        this.sound = new Map();
     }
     reset(gid) {
         this.gid = gid;
@@ -23,6 +24,16 @@ export class WaterGroup {
         (square.nbRightS == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
         (square.nbBotS == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
         (square.nbTopS == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
+    }
 
+    getSound(posX, posY) {
+        return Math.sin(posX * posY + Date.now() / 100);
+    }
+
+    addSound(posX, posY, freq, db) {
+        this.sound.set(posX, this.sound.get(posX) ?? new Map());
+        this._mx = this.sound.get(posX);
+        this._mx.set(posY, this._mx.get(posY) ?? []);
+        this._mx.get(posY).push([posX, posY, Date.now(), freq, db]);
     }
 }

@@ -78,16 +78,17 @@ export class ManipulationComponent extends Component {
         let rowVisibilityMask = new Container(0);
         this.liveCC.addElement(rowVisibilityMask);
         rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
-            () => (this.gcoLive().visibilityMask & 1) == 1, (c, v=this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~1 : v | 1),
+            () => (this.gcoLive().visibilityMask & 1) == 1, (c, v = this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~1 : v | 1),
             "world", () => "#744b22", () => "#9b6630"));
 
         rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
-            () => (this.gcoLive().visibilityMask & 2) == 2, (c, v=this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~2 : v | 2),
+            () => (this.gcoLive().visibilityMask & 2) == 2, (c, v = this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~2 : v | 2),
             "light", () => "#5c5752", () => "#d3c7bb"));
 
         this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
             () => this.gcoLive().mode == 1, (v) => this.gcoLive().mode = 1,
             "light", () => "#5c5752", () => "#d3c7bb"));
+
 
         let lightCC = new ConditionalContainer(1, () => this.gcoLive().mode == 1)
         this.liveCC.addElement(lightCC);
@@ -99,6 +100,13 @@ export class ManipulationComponent extends Component {
         lightCC.addElement(new ColorActiveColor(this.window, () => this.gcvSizeX(), () => this.ggvdH1()));
         lightCC.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoColorConfig().a, (a) => this.setOpacity(a),
             -1, 1, 150, 0.2));
+
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+            () => this.gcoLive().mode == 2, (v) => this.gcoLive().mode = 2,
+            "sound", () => "#5c5752", () => "#d3c7bb"));
+
+        let soundCC = new ConditionalContainer(1, () => this.gcoLive().mode == 2)
+        this.liveCC.addElement(soundCC);
 
     }
 
@@ -172,7 +180,7 @@ export class ManipulationComponent extends Component {
                 "offsetX": 32,
                 "offsetY": 48,
                 "sizeX": 385,
-                "sizeY": 750
+                "sizeY": 800
             }
         }
     }

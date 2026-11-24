@@ -1,21 +1,26 @@
+import { multiplyVectorByScalar } from "../../../../util/vector.js";
+import { PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { WaterGroup } from "../WaterGroup.js";
 import { LiveSquare } from "./LiveSquare.js";
 
 export class WaterSquare extends LiveSquare {
     constructor(posX, posY, materialConfig) {
         super(posX, posY, materialConfig);
-        this.PID = 2.1;
+        this.PID = PID_WATER_LIVE_SQUARE;
         this.opacity = .2;
         this.lfr = .41;
-        this.gravity = true;
+        this.waterGroup = new WaterGroup();
         this.lastWaterTick = 0;
         this.processColor();
     }
 
     update(box) {
         super.update(box);
-        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
+        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate)
             this.flowTick(box);
+
+        this.colorRgb = multiplyVectorByScalar([78, 201, 195], .8 + .2 * this.waterGroup.getSound(this.posX, this.posY));
+        this.processLighting(box);
     }
     flowTick(box) {
         if (this.speedY > 0) {
@@ -23,7 +28,7 @@ export class WaterSquare extends LiveSquare {
         }
         this.waterGroup = this.waterGroup ?? new WaterGroup();
         this.waterGroup.reset(box.plane.gid++);
-        
+
         this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
 
         let candKeys = Array.from(this.waterGroup.boxC.keys()).sort((a, b) => a - b);
@@ -42,16 +47,16 @@ export class WaterSquare extends LiveSquare {
 
             let candBox, targBox, candSq;
             while (
-                !(candBox = candIter.next()).done && 
+                !(candBox = candIter.next()).done &&
                 !(targBox = targIter.next()).done &&
-                (candSq = candBox.value.squares.get(this.PID)) && 
+                (candSq = candBox.value.squares.get(this.PID)) &&
                 Math.random() > .3) {
                 candBox.value.plane.move(candSq, candBox.value, targBox.value);
                 candSq.posX = targBox.value.posX;
                 candSq.posY = targBox.value.posY;
             }
         }
-        
+
     }
 
     discoverGroup(box, group, tickTime) {
@@ -84,7 +89,7 @@ export class WaterSquare extends LiveSquare {
         this.nbTopW?.discoverGroup(this.nbTop, group, tickTime);
     }
 
-    processColor () {
+    processColor() {
         this.colorRgb = [78, 201, 195]
     }
 }
