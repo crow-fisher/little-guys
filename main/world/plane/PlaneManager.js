@@ -121,6 +121,9 @@ export class PlaneManager extends RuntimeComponent {
     }
 
     liveBrush(box) {
+        if (box == null) {
+            return;
+        }
         switch (this.mcc.live.mode) {
             case 0:
                 if (this.mouseManager.isButtonPressed(2)) {
@@ -161,8 +164,7 @@ export class PlaneManager extends RuntimeComponent {
                 let waterSq = box.squares.get(PID_WATER_LIVE_SQUARE);
                 if (waterSq == null)
                     break;
-
-                waterSq.waterGroup?.addSound(box.posX, box.posY, 1, 1);
+                waterSq.waterGroup?.addSound(box.posX, box.posY, .001, .00001);
                 break;
             default:
                 return;
@@ -192,7 +194,11 @@ export class PlaneManager extends RuntimeComponent {
 
         let cx = this.cameraManager.windowWidthStart + (px / this.cameraManager.totalWidth) * this.cameraManager.windowWidth;
         let cy = this.cameraManager.windowHeightStart + (py / this.cameraManager.totalHeight) * this.cameraManager.windowHeight;
+        
 
+        if (this.mcc.live.mode == 2) {
+            return this.liveBrush(this.activePlane().getBox(cx, cy))
+        }
         
         let points = new Set();
 

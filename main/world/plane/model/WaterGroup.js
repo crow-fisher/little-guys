@@ -1,3 +1,6 @@
+import { getDist } from "../../../common.js";
+import { clamp } from "../../../util/func.js";
+
 export class WaterGroup {
     constructor() {
         this.gid = 0;
@@ -27,13 +30,21 @@ export class WaterGroup {
     }
 
     getSound(posX, posY) {
-        return Math.sin(posX * posY + Date.now() / 100);
+        let sum = 0;
+        this.sound.keys().forEach((x) => this.sound.get(x).keys().forEach((y) => this.sound.get(x).get(y).forEach((arr) => {
+            let d = getDist(arr[0], arr[1], posX, posY);
+            sum += Math.sin((Date.now() / 100) - d) / d;
+        })))
+        return clamp(sum, -1);
     }
 
     addSound(posX, posY, freq, db) {
+        freq = 1;
+        db = .1;
+
         this.sound.set(posX, this.sound.get(posX) ?? new Map());
         this._mx = this.sound.get(posX);
         this._mx.set(posY, this._mx.get(posY) ?? []);
-        this._mx.get(posY).push([posX, posY, Date.now(), freq, db]);
+        this._mx.get(posY)[0] = [posX, posY, Date.now(), freq, db];
     }
 }
