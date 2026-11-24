@@ -7,6 +7,19 @@ export function normalizeVec3Real(vector) {
   return vector;
 }
 
+export function normalizeVec2(vector) {
+  let length = getVec2Length(vector);
+  vector[0] /= length;
+  vector[1] /= length;
+  return vector;
+}
+
+export function normalizeVec2Dest(vector, dest) {
+  let length = getVec2Length(vector);
+  dest[0] = vector[0] / length;
+  dest[1] = vector[1] / length;
+}
+
 export function normalizeVec3(vector) {
   let length = getVec3Length(vector);
   vector[0] /= length;
@@ -72,6 +85,11 @@ export function addVec3MultFloor(v1, v2, m) {
   v1[0] = Math.floor(v1[0] + v2[0] * m);
   v1[1] = Math.floor(v1[1] + v2[1] * m);
   v1[2] = Math.floor(v1[2] + v2[2] * m);
+}
+
+export function addVec2Dest(v1, v2, dest) {
+  dest[0] = (v1[0] + v2[0]);
+  dest[1] = (v1[1] + v2[1]);
 }
 
 export function addVec3Dest(v1, v2, dest) {

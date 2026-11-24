@@ -1,7 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { clamp } from "../../../../util/func.js";
-import { getVec2Length, multiplyVectorsDest } from "../../../../util/vector.js";
+import { addVec2Dest, addVec3Dest, copyVecValue, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2Dest } from "../../../../util/vector.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
@@ -11,6 +10,9 @@ export class LiveSquare extends Square {
         this.PID = 2.0;
         this.lfr = 1;
         this.speed = [0, 0];
+        this.speedNorm = [0, 0];
+        this.speedTick = [0, 0];
+        this.speedEnd = [0, 0];
         this.grounded = false;
         this.processMaterialConfig(materialConfig);
         this.processColor();
@@ -39,16 +41,28 @@ export class LiveSquare extends Square {
     }
 
     gravityPhysics(box) {
+        if (this.grounded) {
+            return;
+        }
         if (!this.gravity) {
             this.grounded = true;
             return;
         }
-
         this.speed[1] += .001;
 
-        this.posX += this.speed[0];
-        this.posY += this.speed[1];
+        normalizeVec2Dest([this.posX, this.posY], this.speedNorm);
+        multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick)
+        addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
         
+        let next = box.plane.getBox(...this.speedEnd, true);
+        let nextColSq = next.squares.get(this.PID) ?? next.squares.get(Math.floor(this.PID));
+        
+        if (nextColSq) {
+            this.posY = Math.floor(this.posY);
+            this.grounded = true;
+        }
+        this.posX = this.speedEnd[0];
+        this.posY = this.speedEnd[1];
     }
 
 

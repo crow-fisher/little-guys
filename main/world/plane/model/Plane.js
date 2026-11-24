@@ -71,6 +71,9 @@ export class Plane {
     }
 
     getBox(px, py, create = false) {
+        px = Math.ceil(px);
+        py = Math.ceil(py);
+        
         this.boxes.set(px, this.boxes.get(px) ?? new Map());
         if (create && this.boxes.get(px).get(py) == null) {
             this._b = new Box(this, this.bid++, px, py);
