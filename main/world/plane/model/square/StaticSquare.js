@@ -1,10 +1,11 @@
 import { rgbToRgba } from "../../../../color/color.js";
+import { PID_STATIC_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
 export class StaticSquare extends Square {
     constructor(posX, posY, color) {
         super(posX, posY);
-        this.PID = 1;
+        this.PID = PID_STATIC_SQUARE;
         this.renderColor = color;
         this.renderColorRgba = rgbToRgba(...color);
     }

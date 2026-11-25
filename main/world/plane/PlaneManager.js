@@ -8,7 +8,7 @@ import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLi
 import { Square } from "./model/square/Square.js";
 import { WaterSquare } from "./model/square/WaterSquare.js";
 import { SoilSquare } from "./model/square/SoilSquare.js";
-import { PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
+import { PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -101,23 +101,23 @@ export class PlaneManager extends RuntimeComponent {
     }
 
     staticBrush(box) {
-        box.squares.get(this.mcc.plane.active) = box.squares.get(this.mcc.plane.active) ?? new StaticSquare(this.__sx, this.__sy, this._sbColorNewSquare);
+        box.squares.set(PID_STATIC_SQUARE, box.squares.get(PID_STATIC_SQUARE) ?? new StaticSquare(this.__sx, this.__sy, this._sbColorNewSquare));
 
-        if (box.squares.get(this.mcc.plane.active) && this.mouseManager.isButtonPressed(2)) {
-            box.squares.get(this.mcc.plane.active).renderColor[3] -= .01;
-            if (box.squares.get(this.mcc.plane.active).renderColor[3] < 0) {
-                box.squares.get(this.mcc.plane.active) = null;
+        if (box.squares.get(PID_STATIC_SQUARE) && this.mouseManager.isButtonPressed(2)) {
+            box.squares.get(PID_STATIC_SQUARE).renderColor[3] -= .01;
+            if (box.squares.get(PID_STATIC_SQUARE).renderColor[3] < 0) {
+                box.squares.set(PID_STATIC_SQUARE, null);
                 return;
             }
         }
 
         if (this.mouseManager.isButtonPressed(0)) {
-            let fv = clamp((this._s ** 2) / this._d * processRangeToOne(this.mcc.brush.brushStrength * 100));
-            multiplyVectorByScalar(box.squares.get(this.mcc.plane.active).renderColor, (1 - fv), 4);
-            addVec4Mult(box.squares.get(this.mcc.plane.active).renderColor, this._sbColor, fv);
+            let fv = clamp((this._s ** 2) / this._d * processRangeToOne(this.mcc.brush.brushStrength * 1));
+            multiplyVectorByScalar(box.squares.get(PID_STATIC_SQUARE).renderColor, (1 - fv), 4);
+            addVec4Mult(box.squares.get(PID_STATIC_SQUARE).renderColor, this._sbColor, fv);
         }
 
-        box.squares.get(this.mcc.plane.active).updateColor();
+        box.squares.get(PID_STATIC_SQUARE).updateColor();
     }
 
     liveBrush(box) {
@@ -195,8 +195,7 @@ export class PlaneManager extends RuntimeComponent {
         let cx = this.cameraManager.windowWidthStart + (px / this.cameraManager.totalWidth) * this.cameraManager.windowWidth;
         let cy = this.cameraManager.windowHeightStart + (py / this.cameraManager.totalHeight) * this.cameraManager.windowHeight;
         
-
-        if (this.mcc.live.mode == 2) {
+        if (this.mcc.live.mode == 2) { // special case - sound
             return this.liveBrush(this.activePlane().getBox(cx, cy))
         }
         
@@ -214,7 +213,8 @@ export class PlaneManager extends RuntimeComponent {
                 this.__sx = Math.floor(this._sx);
                 this.__sy = Math.floor(this._sy);
 
-                if (points.has(this.__sx << 8 + this.__sy << 4)) {
+                let h = this.__sx * 100000 + this.__sy
+                if (this.mcc.live.mode == 1 && points.has(h)) {
                     continue;
                 }
                 points.add(this.__sx << 16 + this.__sy)
