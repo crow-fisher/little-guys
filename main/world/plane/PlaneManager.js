@@ -97,27 +97,32 @@ export class PlaneManager extends RuntimeComponent {
     prepareStaticBrush() {
         this._sbColor = this.mcc.colorConfig.rgbaArr;
         this._sbColorNewSquare = structuredClone(this.mcc.colorConfig.rgbaArr);
-        this._sbColorNewSquare[3] = 0;
+
+        if (this.mcc.static.replaceMode == 0) {
+            this._sbColorNewSquare[3] = 0;
+        }
     }
 
     staticBrush(box) {
-        box.squares.set(PID_STATIC_SQUARE, box.squares.get(PID_STATIC_SQUARE) ?? new StaticSquare(this.__sx, this.__sy, this._sbColorNewSquare));
+        if (this.mouseManager.isButtonPressed(0))
+            box.squares.set(PID_STATIC_SQUARE, box.squares.get(PID_STATIC_SQUARE) ?? new StaticSquare(this._sxc, this._syc, this._sbColorNewSquare));
 
         if (box.squares.get(PID_STATIC_SQUARE) && this.mouseManager.isButtonPressed(2)) {
-            box.squares.get(PID_STATIC_SQUARE).renderColor[3] -= .01;
-            if (box.squares.get(PID_STATIC_SQUARE).renderColor[3] < 0) {
-                box.squares.set(PID_STATIC_SQUARE, null);
+            box.squares.get(PID_STATIC_SQUARE).renderColor[3] -= processRangeToOne(this.mcc.brush.brushStrength * 1);
+            if (this.mcc.brush.brushStrength > 80 || box.squares.get(PID_STATIC_SQUARE).renderColor[3] < 0) {
+                box.squares.delete(PID_STATIC_SQUARE);
                 return;
             }
         }
-
-        if (this.mouseManager.isButtonPressed(0)) {
-            let fv = clamp((this._s ** 2) / this._d * processRangeToOne(this.mcc.brush.brushStrength * 1));
+        if (this.mcc.static.replaceMode == 0 && this.mouseManager.isButtonPressed(0)) {
+            let fv = clamp(processRangeToOne(this.mcc.brush.brushStrength * 1));
             multiplyVectorByScalar(box.squares.get(PID_STATIC_SQUARE).renderColor, (1 - fv), 4);
             addVec4Mult(box.squares.get(PID_STATIC_SQUARE).renderColor, this._sbColor, fv);
-        }
 
-        box.squares.get(PID_STATIC_SQUARE).updateColor();
+        }
+        box.squares.get(PID_STATIC_SQUARE)?.updateColor();
+
+
     }
 
     liveBrush(box) {
@@ -134,14 +139,14 @@ export class PlaneManager extends RuntimeComponent {
                     let newSq;
                     switch (this.mcc.live.materialConfig.type) {
                         case 2:
-                            newSq = new WaterSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
+                            newSq = new WaterSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
                             break;
                         case 0:
                         case 1:
-                            newSq = new SoilSquare(this.__sx, this.__sy, this.mcc.live.materialConfig);
+                            newSq = new SoilSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
                             break;
                         default:
-                            newSq = new Square(this.__sx, this.__sy);
+                            newSq = new Square(this._sxc, this._syc);
                     }
                     this.activePlane().add(newSq, box);
                 }
@@ -158,7 +163,7 @@ export class PlaneManager extends RuntimeComponent {
                     }
                 }
                 break;
-            
+
             case 2:
                 // sound
                 let waterSq = box.squares.get(PID_WATER_LIVE_SQUARE);
@@ -178,7 +183,7 @@ export class PlaneManager extends RuntimeComponent {
         let d = (dx ** 2 + dy ** 2) ** 0.5;
         let cx = p1.x, cy = p1.y;
 
-        for (let i = 0; i < d; i++) {
+        for (let i = 0; i <= d; i++) {
             this.doBrushAtPoint(cx, cy);
             cx += (dx / d);
             cy += (dy / d);
@@ -187,39 +192,32 @@ export class PlaneManager extends RuntimeComponent {
 
     doBrushAtPoint(px, py) {
         this._s = this.mcc.brush.brushSize;
-
-        if (this.mcc.plane.active == 1 & this.mcc.live.mode == 1) {
-            this._s = 0.1;
-        }
-
         let cx = this.cameraManager.windowWidthStart + (px / this.cameraManager.totalWidth) * this.cameraManager.windowWidth;
         let cy = this.cameraManager.windowHeightStart + (py / this.cameraManager.totalHeight) * this.cameraManager.windowHeight;
-        
-        if (this.mcc.live.mode == 2) { // special case - sound
+
+        if (this.mcc.live.mode >= 1) { // light, sound
             return this.liveBrush(this.activePlane().getBox(cx, cy))
         }
-        
+
         let points = new Set();
 
-        for (let i = 0; i < this._s; i++) {
-            for (let j = 0; j < this._s; j++) {
+        for (let i = 0; i <= this._s; i++) {
+            for (let j = 0; j <= this._s; j++) {
                 this._d = (i - (this._s / 2)) ** 2 + (j - (this._s / 2)) ** 2;
                 if (this._d > this._s)
                     continue;
 
                 this._sx = cx + i - (this._s / 2);
                 this._sy = cy + j - (this._s / 2);
+                this._sxc = Math.ceil(this._sx);
+                this._syc = Math.ceil(this._sy);
 
-                this.__sx = Math.floor(this._sx);
-                this.__sy = Math.floor(this._sy);
-
-                let h = this.__sx * 100000 + this.__sy
+                let h = this._sx * 100000 + this._sy
                 if (this.mcc.live.mode == 1 && points.has(h)) {
                     continue;
                 }
-                points.add(this.__sx << 16 + this.__sy)
-                
-                this.brush(this.activePlane().getBox(this.__sx, this.__sy, true));
+                points.add(h)
+                this.brush(this.activePlane().getBox(this._sx, this._sy, true));
             }
         }
     }

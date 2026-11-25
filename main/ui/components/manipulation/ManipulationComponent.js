@@ -28,7 +28,7 @@ export class ManipulationComponent extends Component {
 
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), UI_CENTER, () => this.uiManager.getColorInactive(1.4), .75, "brush strength"))
         this.container.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoBrush().brushStrength, (v) => this.gcoBrush().brushStrength = v,
-            -1000, -10, 150, 0.2));
+            -1000, 100, 150, 0.2));
         let rowActivePlane = new Container(0);
         this.container.addElement(rowActivePlane);
         rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
@@ -43,6 +43,16 @@ export class ManipulationComponent extends Component {
         this.liveCC = new ConditionalContainer(1, () => this.gcoPlane().active == 1)
         this.container.addElement(this.staticCC);
         this.container.addElement(this.liveCC);
+
+
+        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+                    () => this.gcoStatic().replaceMode == 0, (v) => this.gcoStatic().replaceMode = 0,
+            "replace", () => "#5c5752", () => "#d3c7bb"));
+            
+        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+                    () => this.gcoStatic().replaceMode == 1, (v) => this.gcoStatic().replaceMode = 1,
+            "don't", () => "#5c5752", () => "#d3c7bb"));
+
 
         this.staticCC.addElement(new ColorHueSliderWheel(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
         this.staticCC.addElement(new ColorSaturationValueArea(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
@@ -119,7 +129,7 @@ export class ManipulationComponent extends Component {
     gcoColorConfig() {
         return this.config().colorConfig;
     }
-    gcoLive() {
+    gcoStatic() {
         return this.config().static;
     }
     gcoLive() {
