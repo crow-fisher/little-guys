@@ -9,7 +9,7 @@ export class Square {
         this.opacity = 1;
         this.width = 1;
         this.height = 1;
-        this.colorRgb = [173, 25, 173];
+        this.materialColorRgb = [173, 25, 173];
         this.renderColorRgb = [0, 0, 0];
         this.renderColor = "rgba(173, 25, 173, 0.5)";
         this.lfr = 0;

@@ -19,7 +19,7 @@ export class LiveSquare extends Square {
 
     update(box) {
         super.update(box);
-        this.processLighting(box);
+        this.processRenderColor(box);
         this.gravityPhysics(box);
 
     }
@@ -28,12 +28,12 @@ export class LiveSquare extends Square {
             super.render(planeManager);
     }
 
-    processColor() {
-        this.colorRgb = [25, 173, 173];
+    processMaterialColor() {
+        this.materialColorRgb = [25, 173, 173];
     }
 
-    processLighting(box) {
-        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.colorRgb, box.lighting, this.renderColorRgb), this.opacity);
+    processRenderColor(box) {
+        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
 
     gravityPhysics(box) {

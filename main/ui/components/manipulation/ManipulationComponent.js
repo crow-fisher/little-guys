@@ -175,6 +175,7 @@ export class ManipulationComponent extends Component {
                     "sand": 0.33,
                     "silt": 0.33,
                     "clay": 0.34,
+                    "waterContainment": -3,
                     "offsetHue": 0,
                     "offsetSaturation": 0,
                     "offsetValue": 0
