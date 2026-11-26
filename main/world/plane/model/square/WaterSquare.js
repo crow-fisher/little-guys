@@ -80,13 +80,13 @@ export class WaterSquare extends LiveSquare {
         this.wavePath[4] = this.wavePath[4] ?? [0, 0]; 
 
         this.wavePath[0][0] = this.posX;
-        this.wavePath[0][1] = this.posY;
+        this.wavePath[0][1] = this.posY - this.waterGroup.getSound(this.posX, this.posY)
 
         this.wavePath[1][0] = this.posX + .5;
-        this.wavePath[1][1] = this.posY - .25;
+        this.wavePath[1][1] = this.posY - this.waterGroup.getSound(this.posX + 0.5, this.posY)
 
         this.wavePath[2][0] = this.posX + 1;
-        this.wavePath[2][1] = this.posY;
+        this.wavePath[2][1] = this.posY - this.waterGroup.getSound(this.posX + 1, this.posY)
 
         this.wavePath[3][0] = this.posX + 1;
         this.wavePath[3][1] = this.posY + 1;
