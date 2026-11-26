@@ -16,11 +16,12 @@ export class WaterSquare extends LiveSquare {
 
     update(box) {
         super.update(box);
-        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate)
+        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
             this.flowTick(box);
 
         this.colorRgb = multiplyVectorByScalar([78, 201, 195], .8 + .2 * this.waterGroup.getSound(this.posX, this.posY));
         this.processLighting(box);
+        this.text = this.posY;
     }
     flowTick(box) {
         if (this.speedY > 0) {
@@ -29,9 +30,7 @@ export class WaterSquare extends LiveSquare {
         this.waterGroup.reset(box.plane.gid++);
         this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
         this.waterGroup.flowTick();
-
     }
-
     discoverGroup(box, group, tickTime) {
         if (this.lastWaterTick == tickTime) {
             return;
@@ -67,7 +66,7 @@ export class WaterSquare extends LiveSquare {
     }
 
     render(planeManager) {
-        if (this.nbTopW) {
+        if (this.nbTopW?.height > 0) {
             super.render(planeManager)
             return;
         }
@@ -80,23 +79,25 @@ export class WaterSquare extends LiveSquare {
         this.wavePath[4] = this.wavePath[4] ?? [0, 0]; 
 
         this.wavePath[0][0] = this.posX;
-        this.wavePath[0][1] = this.posY - this.waterGroup.getSound(this.posX, this.posY)
+        this.wavePath[0][1] = 1 - this.height + this.posY - this.waterGroup.getSound(this.posX, this.posY)
 
         this.wavePath[1][0] = this.posX + .5;
-        this.wavePath[1][1] = this.posY - this.waterGroup.getSound(this.posX + 0.5, this.posY)
+        this.wavePath[1][1] = 1 - this.height + this.posY - this.waterGroup.getSound(this.posX + 0.5, this.posY)
 
         this.wavePath[2][0] = this.posX + 1;
-        this.wavePath[2][1] = this.posY - this.waterGroup.getSound(this.posX + 1, this.posY)
+        this.wavePath[2][1] = 1 - this.height + this.posY - this.waterGroup.getSound(this.posX + 1, this.posY)
 
         this.wavePath[3][0] = this.posX + 1;
-        this.wavePath[3][1] = this.posY + 1;
+        this.wavePath[3][1] = 1 - this.height + this.posY + this.height;
 
         this.wavePath[4][0] = this.posX;
-        this.wavePath[4][1] = this.posY + 1;
+        this.wavePath[4][1] = 1 - this.height + this.posY + this.height;
 
         planeManager.canvasManager.context.fillStyle = this.renderColor;
         planeManager.canvasManager.renderPath(this.wavePath);
         
+        planeManager.canvasManager.context.fillStyle = "#000000";
+        planeManager.canvasManager.renderText(this.posX + .5, this.posY + .5, this.height / 2, "" + this.text);
 
     }
 }

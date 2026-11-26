@@ -8,6 +8,7 @@ export class LiveSquare extends Square {
     constructor(posX, posY, materialConfig) {
         super(posX, posY);
         this.gravity = true;
+        this.height = 1;
         this.PID = PID_LIVE_SQUARE;
         this.lfr = 1;
         this.speed = [0, 0];

@@ -1,6 +1,6 @@
 import { getDist } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
-import { PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 
 export class WaterGroup {
     constructor() {
@@ -16,6 +16,10 @@ export class WaterGroup {
     }
 
     flowTick() {
+        this.doWaterflow();
+        this.topLayerRoutine();
+    }
+    doWaterflow() {
         this.candKeys = Array.from(this.boxC.keys()).sort((a, b) => a - b);
         this.targKeys = Array.from(this.boxT.keys()).sort((a, b) => b - a);
 
@@ -40,6 +44,44 @@ export class WaterGroup {
                 candSq.posX = targBox.value.posX;
                 candSq.posY = targBox.value.posY;
             }
+        }
+
+    }
+
+    topLayerRoutine() {
+        if (this.candKeys.length <= 5) {
+            return;
+        }
+
+
+        let l0, l1;
+        if ((l0 = this.boxC.get(this.candKeys[0])).size < (l1 = this.boxC.get(this.candKeys[1])).size) {
+            if (l0.size * l1.size < 64) {
+                return;
+            }
+
+            let l0Sum = l0.values().reduce((b, a) => (a.squares?.get(PID_WATER_LIVE_SQUARE)?.height ?? 0) + b, 0);
+            let l1Sum = l1.values().reduce((b, a) => (a.squares?.get(PID_WATER_LIVE_SQUARE)?.height ?? 0) + b, 0);
+
+            let ts = (l0Sum + l1Sum) / l0.size;
+
+            if (false && l0Sum > (l0.size * 1.5)) {
+                l1Iter.forEach((box) => {
+                    let above = box.nbTop(true);
+                    let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
+                    if (above.squares.get(PID_LIVE_SQUARE)) {
+                        return;
+                    }
+                    let aboveW = above.squares.get(PID_WATER_LIVE_SQUARE);
+                    if (aboveW) {
+                        aboveW.height += (1 - boxW.height);
+                    }
+                })
+            }
+            l1.values().filter((box) => box.squares.get(PID_WATER_LIVE_SQUARE) != null).forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = ts);
+            l0.values().forEach((box) => box.squares.delete(PID_WATER_LIVE_SQUARE));
+
+            console.log("Distributing ", ts , " water amongst " , l1.size, " boxes at Y ", this.candKeys[1])
         }
     }
 

@@ -52,7 +52,7 @@ export class Plane {
             return;
         }
         if (fromBox) {
-            fromBox.squares.set(square.PID, null);
+            fromBox.squares.delete(square.PID);
             this.dirtyBoxes.add(fromBox);
             fromBox.lfrSquare -= square.lfr;
 
