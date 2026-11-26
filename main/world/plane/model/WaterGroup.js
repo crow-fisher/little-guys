@@ -54,15 +54,15 @@ export class WaterGroup {
             return;
         }
 
-        let l0 = this.boxC.get(this.candKeys[0]);
-        let l1 = this.boxC.get(this.candKeys[1]);
+        let layer0 = this.boxC.get(this.candKeys[0]);
+        let layer1 = this.boxC.get(this.candKeys[1]);
 
-        if (l0.size + l1.size < 10) {
+        if (layer0.size + layer1.size < 10) {
             return;
         }
 
-        if (l0.size < (l1.size * 0.8)) {
-            l0.values().forEach((box) => {
+        if (layer0.size < (layer1.size * 0.8)) {
+            layer0.values().forEach((box) => {
                 let sq, sqn;
                 if (sq = box.squares.get((PID_WATER_LIVE_SQUARE)) != null) {
                     sqn = sq.nbBotW ?? sq.nbLeftW ?? sq.nbRightW; 
@@ -75,11 +75,14 @@ export class WaterGroup {
                 }
             });
         }
-        let l0F = Array.from(l0.values().filter((box) => box?.squares.get(PID_WATER_LIVE_SQUARE) != null))
-        if (l0F.length > 4) {
-            let l0Sum = l0F.map((s) => s.squares.get(PID_WATER_LIVE_SQUARE).height).reduce((a, b) => a + b, 0);
+        let layer0Filter = Array.from(layer0.values().filter((box) => box?.squares.get(PID_WATER_LIVE_SQUARE) != null))
+        let layer1Filter = Array.from(layer1.values().filter((box) => box?.squares.get(PID_WATER_LIVE_SQUARE) != null))
+        
+        if (layer0Filter.length > 4) {
+            let layer0Sum = layer0Filter.map((s) => s.squares.get(PID_WATER_LIVE_SQUARE).height).reduce((a, b) => a + b, 0);
+            let layer1Sum = layer1Filter.map((s) => s.squares.get(PID_WATER_LIVE_SQUARE).height).reduce((a, b) => a + b, 0);
 
-            l0F.forEach((box) => {
+            layer0Filter.forEach((box) => {
                 let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
                 if (boxW.height > .25 && boxW.nbLeft.squares.get(PID_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
@@ -91,7 +94,9 @@ export class WaterGroup {
                     boxW.nbRight.squares.set(PID_WATER_LIVE_SQUARE, new WaterSquare(boxW.nbRight.posX, boxW.nbRight.posY, boxW.height))
                 }
             })
-            l0F.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = l0Sum / l0F.length); 
+            layer0Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = layer0Sum / layer0Filter.length + ((layer1Sum - layer1Filter.length) / layer0Filter.length)); 
+            layer1Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = 1); 
+            
         }
     }
 
@@ -99,15 +104,15 @@ export class WaterGroup {
         this.boxC.set(box.posY, this.boxC.get(box.posY) ?? new Set());
         this.boxC.get(box.posY).add(box);
 
-        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set()) : null;
-        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set()) : null;
-        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set()) : null;
-        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set()) : null;
+        (square.nbLeftL == null && square.nbLeftW == null) ? this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set()) : null;
+        (square.nbRightL == null && square.nbRightW == null) ? this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set()) : null;
+        (square.nbBotL == null && square.nbBotW == null) ? this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set()) : null;
+        (square.nbTopL == null && square.nbTopW == null) ? this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set()) : null;
 
-        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
-        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
-        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
-        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
+        (square.nbLeftL == null && square.nbLeftW == null) ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
+        (square.nbRightL == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
+        (square.nbBotL == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
+        (square.nbTopL == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
     }
 
     getSound(posX, posY) {

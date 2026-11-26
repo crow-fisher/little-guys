@@ -51,10 +51,10 @@ export class WaterSquare extends LiveSquare {
         this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
 
-        this.nbLeftS = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
-        this.nbRightS = this.nbRight?.squares.get(PID_LIVE_SQUARE);
-        this.nbBotS = this.nbBot?.squares.get(PID_LIVE_SQUARE);
-        this.nbTopS = this.nbTop?.squares.get(PID_LIVE_SQUARE);
+        this.nbLeftL = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
+        this.nbRightL = this.nbRight?.squares.get(PID_LIVE_SQUARE);
+        this.nbBotL = this.nbBot?.squares.get(PID_LIVE_SQUARE);
+        this.nbTopL = this.nbTop?.squares.get(PID_LIVE_SQUARE);
 
         group.addSquare(box, this);
 
@@ -69,7 +69,7 @@ export class WaterSquare extends LiveSquare {
     }
 
     render(planeManager) {
-        if (this.nbTopW)
+        if (this.nbTopW && (this.nbTopW.nbTopW ?? this.nbTopW.nbTopL))
             return super.render(planeManager)
 
         this.wavePath = this.wavePath ?? new Array(5);
