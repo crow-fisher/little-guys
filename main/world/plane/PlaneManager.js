@@ -139,7 +139,7 @@ export class PlaneManager extends RuntimeComponent {
                     let newSq;
                     switch (this.mcc.live.materialConfig.type) {
                         case 2:
-                            newSq = new WaterSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
+                            newSq = new WaterSquare(this._sxc, this._syc, 1);
                             break;
                         case 0:
                         case 1:

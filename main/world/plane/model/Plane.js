@@ -45,7 +45,7 @@ export class Plane {
         this.move(square, null, toBox);
     }
     delete(square, fromBox) {
-        this.move(square, fromBox, fromBox);
+        this.move(square, fromBox, null);
     }
     move(square, fromBox, toBox) {
         if (!square) {

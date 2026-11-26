@@ -18,7 +18,6 @@ export class Square {
 
 
     destroy() {
-        Object.keys(this).forEach((key) => this[key] = null);
     }
 
     update(box) {

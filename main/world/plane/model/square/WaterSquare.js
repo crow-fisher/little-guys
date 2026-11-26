@@ -1,12 +1,14 @@
+import { clamp } from "../../../../util/func.js";
 import { multiplyVectorByScalar } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { WaterGroup } from "../WaterGroup.js";
 import { LiveSquare } from "./LiveSquare.js";
 
 export class WaterSquare extends LiveSquare {
-    constructor(posX, posY, materialConfig) {
-        super(posX, posY, materialConfig);
+    constructor(posX, posY, height = 1) {
+        super(posX, posY);
         this.PID = PID_WATER_LIVE_SQUARE;
+        this.height = height;
         this.opacity = .2;
         this.lfr = .41;
         this.waterGroup = new WaterGroup();
@@ -16,12 +18,13 @@ export class WaterSquare extends LiveSquare {
 
     update(box) {
         super.update(box);
-        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate) 
+        if (this.lastWaterTick != box.plane.planeManager.mainManager.timeManager.curDate)
             this.flowTick(box);
+
+        this.neighborCollapse(box);
 
         this.colorRgb = multiplyVectorByScalar([78, 201, 195], .8 + .2 * this.waterGroup.getSound(this.posX, this.posY));
         this.processLighting(box);
-        this.text = this.posY;
     }
     flowTick(box) {
         if (this.speedY > 0) {
@@ -66,17 +69,16 @@ export class WaterSquare extends LiveSquare {
     }
 
     render(planeManager) {
-        if (this.nbTopW?.height > 0) {
-            super.render(planeManager)
-            return;
-        }
+        if (this.nbTopW)
+            return super.render(planeManager)
+
         this.wavePath = this.wavePath ?? new Array(5);
 
-        this.wavePath[0] = this.wavePath[0] ?? [0, 0]; 
-        this.wavePath[1] = this.wavePath[1] ?? [0, 0]; 
-        this.wavePath[2] = this.wavePath[2] ?? [0, 0]; 
-        this.wavePath[3] = this.wavePath[3] ?? [0, 0]; 
-        this.wavePath[4] = this.wavePath[4] ?? [0, 0]; 
+        this.wavePath[0] = this.wavePath[0] ?? [0, 0];
+        this.wavePath[1] = this.wavePath[1] ?? [0, 0];
+        this.wavePath[2] = this.wavePath[2] ?? [0, 0];
+        this.wavePath[3] = this.wavePath[3] ?? [0, 0];
+        this.wavePath[4] = this.wavePath[4] ?? [0, 0];
 
         this.wavePath[0][0] = this.posX;
         this.wavePath[0][1] = 1 - this.height + this.posY - this.waterGroup.getSound(this.posX, this.posY)
@@ -95,9 +97,28 @@ export class WaterSquare extends LiveSquare {
 
         planeManager.canvasManager.context.fillStyle = this.renderColor;
         planeManager.canvasManager.renderPath(this.wavePath);
-        
-        planeManager.canvasManager.context.fillStyle = "#000000";
-        planeManager.canvasManager.renderText(this.posX + .5, this.posY + .5, this.height / 2, "" + this.text);
 
+    }
+
+    neighborCollapse(box) {
+        if (this.height == 1) {
+            return;
+        }
+        if (this.nbTopW == null) {
+            return;
+        }
+
+        if (this.nbTopW.height <= 0) {
+            box.plane.delete(this.nbTopW, this.nbTop)
+            return;
+        }
+        if (this.height > 1) {
+            this.nbTopW.height += (this.height - 1);
+            this.height = 1;
+        } else {
+            let amount = Math.max(1 - this.height, this.nbTopW.height);
+            this.height += amount;
+            this.nbTopW.height -= amount;
+        }
     }
 }

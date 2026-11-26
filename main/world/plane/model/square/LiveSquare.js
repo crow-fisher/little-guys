@@ -5,22 +5,18 @@ import { PID_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
-    constructor(posX, posY, materialConfig) {
+    constructor(posX, posY) {
         super(posX, posY);
         this.gravity = true;
+        this.grounded = false;
         this.height = 1;
         this.PID = PID_LIVE_SQUARE;
         this.lfr = 1;
         this.speed = [0, 0];
         this.speedTick = [0, 0];
         this.speedEnd = [0, 0];
-        this.processMaterialConfig(materialConfig);
     }
 
-    processMaterialConfig(materialConfig) {
-        this.gravity = true;
-        this.grounded = true;
-    }
     update(box) {
         super.update(box);
         this.processLighting(box);
