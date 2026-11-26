@@ -84,12 +84,12 @@ export class WaterGroup {
 
             layer0Filter.forEach((box) => {
                 let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
-                if (boxW.height > .25 && boxW.nbLeft.squares.get(PID_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
+                if (boxW.height > 0 && boxW.nbLeft.squares.get(PID_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
                     boxW.nbLeft.squares.set(PID_WATER_LIVE_SQUARE, new WaterSquare(boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height))
                 }
 
-                if (boxW.height > .25 && boxW.nbRight.squares.get(PID_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
+                if (boxW.height > 0 && boxW.nbRight.squares.get(PID_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
                     boxW.nbRight.squares.set(PID_WATER_LIVE_SQUARE, new WaterSquare(boxW.nbRight.posX, boxW.nbRight.posY, boxW.height))
                 }

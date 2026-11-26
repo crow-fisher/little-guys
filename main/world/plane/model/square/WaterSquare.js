@@ -72,6 +72,9 @@ export class WaterSquare extends LiveSquare {
         if (this.nbTopW && (this.nbTopW.nbTopW ?? this.nbTopW.nbTopL))
             return super.render(planeManager)
 
+        if (this.nbTopW && (!this.nbTopW.nbTopW)) {
+            return;
+        }
         this.wavePath = this.wavePath ?? new Array(5);
 
         this.wavePath[0] = this.wavePath[0] ?? [0, 0];
@@ -90,10 +93,10 @@ export class WaterSquare extends LiveSquare {
         this.wavePath[2][1] = 1 - this.height + this.posY - this.waterGroup.getSound(this.posX + 1, this.posY)
 
         this.wavePath[3][0] = this.posX + 1;
-        this.wavePath[3][1] = 1 - this.height + this.posY + this.height;
+        this.wavePath[3][1] = 1 - this.height + this.posY + this.height + this.nbBotW?.height;
 
         this.wavePath[4][0] = this.posX;
-        this.wavePath[4][1] = 1 - this.height + this.posY + this.height;
+        this.wavePath[4][1] = 1 - this.height + this.posY + this.height + this.nbBotW?.height;
 
         planeManager.canvasManager.context.fillStyle = this.renderColor;
         planeManager.canvasManager.renderPath(this.wavePath);
