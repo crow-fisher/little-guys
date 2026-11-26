@@ -1,6 +1,7 @@
 {
     "javascript.inlayHints.parameterNames.enabled": "all",
     "cSpell.words": [
+        "cand",
         "cmap",
         "COLORPICKER",
         "decomposite",
@@ -21,7 +22,8 @@
         "SKSA",
         "SKSC",
         "SKSM",
-        "SKSO"
+        "SKSO",
+        "targ"
     ],
 	"editor.codeActionsOnSave": {
 		"source.organizeImports": "true"

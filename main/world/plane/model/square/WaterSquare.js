@@ -1,5 +1,5 @@
 import { multiplyVectorByScalar } from "../../../../util/vector.js";
-import { PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { WaterGroup } from "../WaterGroup.js";
 import { LiveSquare } from "./LiveSquare.js";
 
@@ -26,36 +26,9 @@ export class WaterSquare extends LiveSquare {
         if (this.speedY > 0) {
             return;
         }
-        this.waterGroup = this.waterGroup ?? new WaterGroup();
         this.waterGroup.reset(box.plane.gid++);
-
         this.discoverGroup(box, this.waterGroup, box.plane.planeManager.mainManager.timeManager.curDate);
-
-        let candKeys = Array.from(this.waterGroup.boxC.keys()).sort((a, b) => a - b);
-        let targKeys = Array.from(this.waterGroup.boxT.keys()).sort((a, b) => b - a);
-
-        let i = 0;
-        while (candKeys.length > i && targKeys.length > i) {
-            let candKey = candKeys.at(i);
-            let targKey = targKeys.at(i);
-            i += 1;
-            if (targKey <= candKey) {
-                return;
-            }
-            let candIter = this.waterGroup.boxC.get(candKey).values();
-            let targIter = this.waterGroup.boxT.get(targKey).values();
-
-            let candBox, targBox, candSq;
-            while (
-                !(candBox = candIter.next()).done &&
-                !(targBox = targIter.next()).done &&
-                (candSq = candBox.value.squares.get(this.PID)) &&
-                Math.random() > .3) {
-                candBox.value.plane.move(candSq, candBox.value, targBox.value);
-                candSq.posX = targBox.value.posX;
-                candSq.posY = targBox.value.posY;
-            }
-        }
+        this.waterGroup.flowTick();
 
     }
 
@@ -71,15 +44,15 @@ export class WaterSquare extends LiveSquare {
         this.nbBot = box.nbBot(true)
         this.nbTop = box.nbTop(true)
 
-        this.nbLeftW = this.nbLeft?.squares.get(this.PID)
-        this.nbRightW = this.nbRight?.squares.get(this.PID)
-        this.nbBotW = this.nbBot?.squares.get(this.PID)
-        this.nbTopW = this.nbTop?.squares.get(this.PID)
+        this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbRightW = this.nbRight?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
 
-        this.nbLeftS = this.nbLeft?.squares.get(Math.floor(this.PID))
-        this.nbRightS = this.nbRight?.squares.get(Math.floor(this.PID))
-        this.nbBotS = this.nbBot?.squares.get(Math.floor(this.PID))
-        this.nbTopS = this.nbTop?.squares.get(Math.floor(this.PID))
+        this.nbLeftS = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
+        this.nbRightS = this.nbRight?.squares.get(PID_LIVE_SQUARE);
+        this.nbBotS = this.nbBot?.squares.get(PID_LIVE_SQUARE);
+        this.nbTopS = this.nbTop?.squares.get(PID_LIVE_SQUARE);
 
         group.addSquare(box, this);
 
@@ -91,5 +64,39 @@ export class WaterSquare extends LiveSquare {
 
     processColor() {
         this.colorRgb = [78, 201, 195]
+    }
+
+    render(planeManager) {
+        if (this.nbTopW) {
+            super.render(planeManager)
+            return;
+        }
+        this.wavePath = this.wavePath ?? new Array(5);
+
+        this.wavePath[0] = this.wavePath[0] ?? [0, 0]; 
+        this.wavePath[1] = this.wavePath[1] ?? [0, 0]; 
+        this.wavePath[2] = this.wavePath[2] ?? [0, 0]; 
+        this.wavePath[3] = this.wavePath[3] ?? [0, 0]; 
+        this.wavePath[4] = this.wavePath[4] ?? [0, 0]; 
+
+        this.wavePath[0][0] = this.posX;
+        this.wavePath[0][1] = this.posY;
+
+        this.wavePath[1][0] = this.posX + .5;
+        this.wavePath[1][1] = this.posY - .25;
+
+        this.wavePath[2][0] = this.posX + 1;
+        this.wavePath[2][1] = this.posY;
+
+        this.wavePath[3][0] = this.posX + 1;
+        this.wavePath[3][1] = this.posY + 1;
+
+        this.wavePath[4][0] = this.posX;
+        this.wavePath[4][1] = this.posY + 1;
+
+        planeManager.canvasManager.context.fillStyle = this.renderColor;
+        planeManager.canvasManager.renderPath(this.wavePath);
+        
+
     }
 }

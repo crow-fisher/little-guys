@@ -1,5 +1,6 @@
 import { getDist } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
+import { PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 
 export class WaterGroup {
     constructor() {
@@ -12,6 +13,34 @@ export class WaterGroup {
         this.gid = gid;
         this.boxC.clear();
         this.boxT.clear();
+    }
+
+    flowTick() {
+        this.candKeys = Array.from(this.boxC.keys()).sort((a, b) => a - b);
+        this.targKeys = Array.from(this.boxT.keys()).sort((a, b) => b - a);
+
+        let i = 0;
+        while (this.candKeys.length > i && this.targKeys.length > i) {
+            let candKey = this.candKeys.at(i);
+            let targKey = this.targKeys.at(i);
+            i += 1;
+            if (targKey <= candKey) {
+                return;
+            }
+            let candIter = this.boxC.get(candKey).values();
+            let targIter = this.boxT.get(targKey).values();
+
+            let candBox, targBox, candSq;
+            while (
+                !(candBox = candIter.next()).done &&
+                !(targBox = targIter.next()).done &&
+                (candSq = candBox.value.squares.get(PID_WATER_LIVE_SQUARE)) &&
+                Math.random() > .3) {
+                candBox.value.plane.move(candSq, candBox.value, targBox.value);
+                candSq.posX = targBox.value.posX;
+                candSq.posY = targBox.value.posY;
+            }
+        }
     }
 
     addSquare(box, square) {

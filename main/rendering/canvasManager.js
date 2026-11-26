@@ -17,15 +17,20 @@ export class CanvasManager extends RuntimeComponent {
         this.cameraManager = mainManager.cameraManager;
     }
 
+    tx(x) {
+        return (x - this.cameraManager.windowWidthStart) * this.cameraManager.camera2Zoom;
+    }
+
+    ty(y) {
+        return (y - this.cameraManager.windowHeightStart) * this.cameraManager.camera2Zoom;
+    }
+
     renderSquare2D(px, py, sx, sy) {
         sx *= this.cameraManager.camera2Zoom;
         sy *= this.cameraManager.camera2Zoom;
 
-        px -= this.cameraManager.windowWidthStart;
-        px *= this.cameraManager.camera2Zoom;
-        
-        py -= this.cameraManager.windowHeightStart;
-        py *= this.cameraManager.camera2Zoom;
+        px = this.tx(px);
+        py = this.ty(py);
 
         this.context.fillRect(
             px,
@@ -33,6 +38,16 @@ export class CanvasManager extends RuntimeComponent {
             sx,
             sy
         );
+    }
+
+    renderPath(pathRef) {
+        this.context.beginPath();
+        this.context.moveTo(this.tx(pathRef[0][0]), this.ty(pathRef[0][1]));
+        for (let i = 1; i < pathRef.length; i++) {
+            this.context.lineTo(this.tx(pathRef[i][0]), this.ty(pathRef[i][1]));
+        }
+        this.context.closePath();
+        this.context.fill();
     }
 
     renderText(px, py, size, text) {
