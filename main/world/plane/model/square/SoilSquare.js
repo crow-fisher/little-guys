@@ -11,20 +11,20 @@ export const clayMatricPressureMap = [
     [0.28, -4.2],
     [0.45, -2.5],
     [0.48, -2],
-    [0.49, 0]
+    [0.5, 0]
 ];
 export const siltMatricPressureMap = [
     [0, -7],
     [0.09, -4.2],
     [0.15, -2.3],
     [0.26, -2],
-    [0.42, 0]
+    [0.5, 0]
 ];
 export const sandMatricPressureMap = [
     [0, -7],
     [0.06, -2],
-    [0.40, 0]
-]
+    [0.5, 0]
+] 
 
 export class SoilSquare extends LiveSquare {
     constructor(posX, posY, materialConfig) {
@@ -40,12 +40,14 @@ export class SoilSquare extends LiveSquare {
     }
     update(box) {
         super.update(box);
+        this.percolateInnerMoisture(box);
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
             super.render(planeManager);
     }
     processRenderColor(box) {
+        box.lighting = [1, 1, 1];
         this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
     // variants
@@ -97,61 +99,28 @@ export class SoilSquare extends LiveSquare {
         this.sand = 1 - (this.clay + this.silt);
     }
     // waterflow mechanics
-    percolateInnerMoisture() {
-        let startWaterContainment = this.waterContainment;
-        getNeighbors(this.posX, this.posY)
-            .filter((sq) => sq.proto == this.proto)
-            .filter((sq) => {
-                if (sq.waterContainment < sq.waterContainmentMax) {
-                    return true;
-                } else {
-                    return false;
-                }
-            })
-            .forEach((sq) => {
-                let thisWaterPressure = this.getMatricPressure(this.waterContainment);
-                let sqWaterPressure = sq.getMatricPressure(sq.waterContainment) + (sq.getGravitationalPressure() - this.getGravitationalPressure());
-
-                if (isNaN(thisWaterPressure) || isNaN(sqWaterPressure)) {
-                    return;
-                }
-                if (thisWaterPressure < sqWaterPressure || thisWaterPressure < -2) {
-                    return;
-                }
-                let meanPressure = (thisWaterPressure + sqWaterPressure) / 2;
-                let meanPressureWaterContainment = this.getInverseMatricPressure(meanPressure);
-                let thisDiff = (this.waterContainment - meanPressureWaterContainment) / this.getWaterflowRate();
-                let sqDiff = (this.waterContainment - meanPressureWaterContainment) / sq.getWaterflowRate();
-                let diff = Math.min(thisDiff, sqDiff) / 2;
-                diff = Math.min(this.waterContainment, Math.max(0, Math.min(diff, sq.waterContainmentMax - sq.waterContainment)));
-                this.waterContainment -= diff;
-                sq.waterContainment += diff;
-            });
-
-        let endWaterContainment = this.waterContainment;
-        let diff = startWaterContainment - endWaterContainment;
-
-        let min = 0.00001;
-        let max = 0.001;
-        let minP = 0.97;
-        let maxP = 0;
-
-        let nextPercolationFactor = null;
-        if (diff < min) {
-            nextPercolationFactor = minP;
-        } else if (diff > max) {
-            nextPercolationFactor = maxP;
-        } else {
-            let invLerp = (diff - min) / (max - min);
-            nextPercolationFactor = (maxP - minP) * invLerp + minP;
-        }
-
-        nextPercolationFactor ** 0.1;
-        this.percolationFactor = this.percolationFactor * 0.5 + 0.5 * nextPercolationFactor;
-
-        if (this.waterContainment < this.waterContainmentMax) {
+    percolateNeighborMoisture(neighbor) {
+        if (neighbor == null)
             return;
-        }
+
+
+        this._smp = this.getMatricPressure() + this.getGravitationalPressure();
+        this._nmp = neighbor.getMatricPressure() + neighbor.getGravitationalPressure();
+        if (this._nmp > this._smp)
+            return;
+        this._mpd = (this._smp - this._nmp);
+        this._wfr = clamp(this._mpd / 100, 0, this.waterContainment, (.5 - neighbor.waterContainment));
+        
+        this.waterContainment -= this._wfr;
+        neighbor.waterContainment += this._wfr;
+    }
+
+    percolateInnerMoisture(box) {
+        this.percolateNeighborMoisture(this.nbLeftS)
+        this.percolateNeighborMoisture(this.nbRightS)
+        this.percolateNeighborMoisture(this.nbBotS)
+        this.percolateNeighborMoisture(this.nbTopS)
+        return;
     }
     getInversePressureGeneric(waterContainment, refArr) {
         return this.getPressureGeneric(waterContainment, Array.from(refArr.map((vec) => [vec[1], vec[0]])));
@@ -192,15 +161,15 @@ export class SoilSquare extends LiveSquare {
             + this.sand * this.getInversePressureGeneric(waterPressure, sandMatricPressureMap)
         );
     }
-    getMatricPressure(waterContainment) {
+    getMatricPressure() {
         return (
-            this.clay * this.getPressureGeneric(waterContainment, clayMatricPressureMap)
-            + this.silt * this.getPressureGeneric(waterContainment, siltMatricPressureMap)
-            + this.sand * this.getPressureGeneric(waterContainment, sandMatricPressureMap)
+            this.clay * this.getPressureGeneric(this.waterContainment, clayMatricPressureMap)
+            + this.silt * this.getPressureGeneric(this.waterContainment, siltMatricPressureMap)
+            + this.sand * this.getPressureGeneric(this.waterContainment, sandMatricPressureMap)
         );
     }
     getGravitationalPressure() {
-        return -0.02 * 9.8 * this.posY;
+        return 10 * -0.02 * 9.8 * this.posY;
     }
 
 }   
