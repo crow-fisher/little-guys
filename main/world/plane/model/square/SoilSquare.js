@@ -48,7 +48,6 @@ export class SoilSquare extends LiveSquare {
     processRenderColor(box) {
         this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
-
     // variants
     processMaterialConfig(materialConfig) {
         this.type = materialConfig.type;
@@ -68,7 +67,6 @@ export class SoilSquare extends LiveSquare {
             this.gravity = true;
         }
     }
-
     processMaterialColor() {
         this.materialColorBaseArr = [[[201, 144, 98], [61, 45, 33], [139, 76, 51]], [[60, 71, 134], [3, 0, 3], [130, 130, 151]]];
         multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][0], this.sand, this.colorSand);
@@ -83,8 +81,6 @@ export class SoilSquare extends LiveSquare {
         this.materialColorHsvAdj = addVectors(this.materialColorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
         this.materialColorRgb = hsvToRgb(...this.materialColorHsvAdj);
     }
-
-
     randomize() {
         let rand1 = (Math.random() - 0.5) * 0.4;
         let rand2 = (Math.random() - 0.5) * 0.4;
@@ -100,12 +96,66 @@ export class SoilSquare extends LiveSquare {
         this.silt = clamp(this.silt, 0, 1 - this.clay);
         this.sand = 1 - (this.clay + this.silt);
     }
+    // waterflow mechanics
+    percolateInnerMoisture() {
+        let startWaterContainment = this.waterContainment;
+        getNeighbors(this.posX, this.posY)
+            .filter((sq) => sq.proto == this.proto)
+            .filter((sq) => {
+                if (sq.waterContainment < sq.waterContainmentMax) {
+                    return true;
+                } else {
+                    return false;
+                }
+            })
+            .forEach((sq) => {
+                let thisWaterPressure = this.getMatricPressure(this.waterContainment);
+                let sqWaterPressure = sq.getMatricPressure(sq.waterContainment) + (sq.getGravitationalPressure() - this.getGravitationalPressure());
 
-    // waterflow mechanics 
+                if (isNaN(thisWaterPressure) || isNaN(sqWaterPressure)) {
+                    return;
+                }
+                if (thisWaterPressure < sqWaterPressure || thisWaterPressure < -2) {
+                    return;
+                }
+                let meanPressure = (thisWaterPressure + sqWaterPressure) / 2;
+                let meanPressureWaterContainment = this.getInverseMatricPressure(meanPressure);
+                let thisDiff = (this.waterContainment - meanPressureWaterContainment) / this.getWaterflowRate();
+                let sqDiff = (this.waterContainment - meanPressureWaterContainment) / sq.getWaterflowRate();
+                let diff = Math.min(thisDiff, sqDiff) / 2;
+                diff = Math.min(this.waterContainment, Math.max(0, Math.min(diff, sq.waterContainmentMax - sq.waterContainment)));
+                this.waterContainment -= diff;
+                sq.waterContainment += diff;
+            });
+
+        let endWaterContainment = this.waterContainment;
+        let diff = startWaterContainment - endWaterContainment;
+
+        let min = 0.00001;
+        let max = 0.001;
+        let minP = 0.97;
+        let maxP = 0;
+
+        let nextPercolationFactor = null;
+        if (diff < min) {
+            nextPercolationFactor = minP;
+        } else if (diff > max) {
+            nextPercolationFactor = maxP;
+        } else {
+            let invLerp = (diff - min) / (max - min);
+            nextPercolationFactor = (maxP - minP) * invLerp + minP;
+        }
+
+        nextPercolationFactor ** 0.1;
+        this.percolationFactor = this.percolationFactor * 0.5 + 0.5 * nextPercolationFactor;
+
+        if (this.waterContainment < this.waterContainmentMax) {
+            return;
+        }
+    }
     getInversePressureGeneric(waterContainment, refArr) {
         return this.getPressureGeneric(waterContainment, Array.from(refArr.map((vec) => [vec[1], vec[0]])));
     }
-
     getPressureGeneric(waterContainment, refArr) {
         if (refArr.length === 0) {
             return 0;
@@ -135,7 +185,6 @@ export class SoilSquare extends LiveSquare {
         let interpolated = lower[1] + t * (upper[1] - lower[1]);
         return interpolated;
     }
-
     getInverseMatricPressure(waterPressure) {
         return (
             this.clay * this.getInversePressureGeneric(waterPressure, clayMatricPressureMap)
@@ -143,7 +192,6 @@ export class SoilSquare extends LiveSquare {
             + this.sand * this.getInversePressureGeneric(waterPressure, sandMatricPressureMap)
         );
     }
-
     getMatricPressure(waterContainment) {
         return (
             this.clay * this.getPressureGeneric(waterContainment, clayMatricPressureMap)

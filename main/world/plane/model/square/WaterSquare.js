@@ -38,23 +38,9 @@ export class WaterSquare extends LiveSquare {
         if (this.lastWaterTick == tickTime) {
             return;
         }
+        this.processNeighbors(box);
         this.lastWaterTick = tickTime;
         this.waterGroup = group;
-
-        this.nbLeft = box.nbLeft(true)
-        this.nbRight = box.nbRight(true)
-        this.nbBot = box.nbBot(true)
-        this.nbTop = box.nbTop(true)
-
-        this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);
-        this.nbRightW = this.nbRight?.squares.get(PID_WATER_LIVE_SQUARE);
-        this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
-        this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
-
-        this.nbLeftL = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
-        this.nbRightL = this.nbRight?.squares.get(PID_LIVE_SQUARE);
-        this.nbBotL = this.nbBot?.squares.get(PID_LIVE_SQUARE);
-        this.nbTopL = this.nbTop?.squares.get(PID_LIVE_SQUARE);
 
         group.addSquare(box, this);
 

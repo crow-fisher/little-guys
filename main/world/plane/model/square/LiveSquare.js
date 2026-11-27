@@ -1,7 +1,7 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
 import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest } from "../../../../util/vector.js";
-import { PID_LIVE_SQUARE } from "../../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
@@ -16,26 +16,45 @@ export class LiveSquare extends Square {
         this.speedTick = [0, 0];
         this.speedEnd = [0, 0];
     }
-
     update(box) {
         super.update(box);
+        this.processNeighbors(box);
         this.processRenderColor(box);
         this.gravityPhysics(box);
-
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
             super.render(planeManager);
     }
+    processNeighbors(box) {
+        if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)
+            return;
+        
+        this.nbLeft = box.nbLeft(true)
+        this.nbRight = box.nbRight(true)
+        this.nbBot = box.nbBot(true)
+        this.nbTop = box.nbTop(true)
 
+        this.nbCentW = box.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbRightW = this.nbRight?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
+        
+        this.nbCentL = box.squares.get(PID_WATER_LIVE_SQUARE);
+        this.nbLeftL = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
+        this.nbRightL = this.nbRight?.squares.get(PID_LIVE_SQUARE);
+        this.nbBotL = this.nbBot?.squares.get(PID_LIVE_SQUARE);
+        this.nbTopL = this.nbTop?.squares.get(PID_LIVE_SQUARE);
+        
+        this.lnt = box.plane.planeManager.mainManager.timeManager.curDate;
+    }
     processMaterialColor() {
         this.materialColorRgb = [25, 173, 173];
     }
-
     processRenderColor(box) {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
-
     gravityPhysics(box) {
         if (!this.gravity) {
             return;
@@ -45,7 +64,7 @@ export class LiveSquare extends Square {
             this.grounded = false;
         }
 
-        
+
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick)
         addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
 
