@@ -34,12 +34,15 @@ export class WaterSquare extends LiveSquare {
         this.waterGroup.flowTick();
     }
     outflowWater(box) {
-        return;
-        return this.outflowWaterNeighbor(this.nbBotS);
+        this.outflowWaterNeighbor(this.nbCentS);
+        this.outflowWaterNeighbor(this.nbLeftS);
+        this.outflowWaterNeighbor(this.nbRightS);
+        this.outflowWaterNeighbor(this.nbBotS);
+        this.outflowWaterNeighbor(this.nbTopS);
     }
     outflowWaterNeighbor(neighbor) {
         if (neighbor != null && neighbor.waterContainment < 0.5) {
-            this._cFlow = Math.min(this.height, (0.5 - neighbor.waterContainment))
+            this._cFlow = Math.min(this.height, (0.5 - neighbor.waterContainment) / neighbor.waterflowRate)
             this.height -= this._cFlow;
             neighbor.waterContainment += this._cFlow;
             return 1;
@@ -72,11 +75,6 @@ export class WaterSquare extends LiveSquare {
 
         if (this.nbTopW && (!this.nbTopW.nbTopW)) {
             return;
-        }
-
-        if (!this.nbTopW && !this.nbBotW) {
-            console.log(1 - this.height + this.posY + this.height + this.nbBotW?.height)
-            return super.render(planeManager);
         }
         this.wavePath = this.wavePath ?? new Array(5);
 
@@ -111,24 +109,11 @@ export class WaterSquare extends LiveSquare {
             box.plane.delete(this, box);
             return;
         }
-        if (this.height == 1) {
+        if (this.nbBotW?.height < 1) {
+            let amt = Math.min(this.height, 1 - this.nbBotW.height);
+            this.height -= amt;
+            this.nbBotW.height += amt;
             return;
-        }
-        if (this.nbTopW == null) {
-            return;
-        }
-
-        if (this.nbTopW.height <= 0) {
-            box.plane.delete(this.nbTopW, this.nbTop)
-            return;
-        }
-        if (this.height > 1) {
-            this.nbTopW.height += (this.height - 1);
-            this.height = 1;
-        } else {
-            let amount = Math.max(1 - this.height, this.nbTopW.height);
-            this.height += amount;
-            this.nbTopW.height -= amount;
         }
     }
 }

@@ -59,12 +59,8 @@ export class SoilSquare extends LiveSquare {
         this.sand = materialConfig.sand;
         this.silt = materialConfig.silt;
         this.clay = materialConfig.clay;
-
-        this.sand = 1;
-        this.silt = 0;
-        this.clay = 0;
         
-        this.waterContainment = this.getInverseMatricPressure(materialConfig.waterContainment + 3 * Math.sin(Date.now() / 100));
+        this.waterContainment = this.getInverseMatricPressure(materialConfig.waterContainment);
 
         this.randomize();
 
@@ -129,7 +125,7 @@ export class SoilSquare extends LiveSquare {
         this._nmp = neighbor.getMatricPressure() + neighbor.getGravitationalPressure();
         if (this._nmp > this._smp)
             return;
-        this._mpd = (this._smp - this._nmp) / (this.waterflowRate + neighbor.waterflowRate);
+        this._mpd = (this._smp - this._nmp) / ((this.waterflowRate + neighbor.waterflowRate) / 2);
         this._wfr = clamp(this._mpd / 100, 0, this.waterContainment, (.5 - neighbor.waterContainment))
         this.waterContainment -= this._wfr;
         neighbor.waterContainment += this._wfr;

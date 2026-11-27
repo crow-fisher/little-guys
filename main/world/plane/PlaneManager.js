@@ -8,7 +8,7 @@ import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLi
 import { Square } from "./model/square/Square.js";
 import { WaterSquare } from "./model/square/WaterSquare.js";
 import { SoilSquare } from "./model/square/SoilSquare.js";
-import { PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
+import { PID_SOIL_LIVE_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -125,6 +125,16 @@ export class PlaneManager extends RuntimeComponent {
 
     }
 
+    waterBrush(box) {
+        let newSq, boxSoilSq = box.squares.get(PID_SOIL_LIVE_SQUARE);
+        if (boxSoilSq == null || boxSoilSq.waterContainment >= 0.5) {
+            newSq = new WaterSquare(this._sxc, this._syc, 1);
+            this.activePlane().add(newSq, box);
+        } else {
+            boxSoilSq.waterContainment += Math.min((.001 / (1 + 100 * boxSoilSq.type)), (0.5 - boxSoilSq.waterContainment));
+        }
+    }
+
     liveBrush(box) {
         if (box == null) {
             return;
@@ -139,8 +149,8 @@ export class PlaneManager extends RuntimeComponent {
                     let newSq;
                     switch (this.mcc.live.materialConfig.type) {
                         case 2:
-                            newSq = new WaterSquare(this._sxc, this._syc, 1);
-                            break;
+                            return this.waterBrush(box);
+
                         case 0:
                         case 1:
                             newSq = new SoilSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
