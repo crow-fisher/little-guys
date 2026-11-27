@@ -1,5 +1,5 @@
 import { clamp } from "../../../../util/func.js";
-import { multiplyVectorByScalar } from "../../../../util/vector.js";
+import { copyVecValue, multiplyVectorByScalar } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { WaterGroup } from "../WaterGroup.js";
 import { LiveSquare } from "./LiveSquare.js";
@@ -75,28 +75,24 @@ export class WaterSquare extends LiveSquare {
         if (this.nbTopW && (!this.nbTopW.nbTopW)) {
             return;
         }
-        this.wavePath = this.wavePath ?? new Array(5);
+        this.waveSubdivisions = 10;
 
-        this.wavePath[0] = this.wavePath[0] ?? [0, 0];
-        this.wavePath[1] = this.wavePath[1] ?? [0, 0];
-        this.wavePath[2] = this.wavePath[2] ?? [0, 0];
-        this.wavePath[3] = this.wavePath[3] ?? [0, 0];
-        this.wavePath[4] = this.wavePath[4] ?? [0, 0];
+        this.wavePath = this.wavePath ?? new Array(2 + this.waveSubdivisions + 1);
 
-        this.wavePath[0][0] = this.posX;
-        this.wavePath[0][1] = 1 - this.height + this.posY - this.waterGroup.getSound(planeManager.mainManager.audioManager.audioInputManager, this.posX, this.posY)
+        for (let i = 0; i < this.wavePath.length; i++) {
+            this.wavePath[i] = this.wavePath[i] ?? [0, 0];
+        }
+        for (let x, y, i = 0; i <= this.waveSubdivisions; i++) {
+            x = this.posX + (i / this.waveSubdivisions);
+            y = 1 - this.height + this.posY - this.waterGroup.getSound(planeManager.mainManager.audioManager.audioInputManager, x, this.posY)
+            this.wavePath[i][0] = x
+            this.wavePath[i][1] = y
+        }
+        this.wavePath[this.waveSubdivisions + 1][0] = this.posX + 1;
+        this.wavePath[this.waveSubdivisions + 1][1] = 1 - this.height + this.posY + this.height + (this.nbBotW?.height ?? 0);
 
-        this.wavePath[1][0] = this.posX + .5;
-        this.wavePath[1][1] = 1 - this.height + this.posY - this.waterGroup.getSound(planeManager.mainManager.audioManager.audioInputManager, this.posX + 0.5, this.posY)
-
-        this.wavePath[2][0] = this.posX + 1;
-        this.wavePath[2][1] = 1 - this.height + this.posY - this.waterGroup.getSound(planeManager.mainManager.audioManager.audioInputManager, this.posX + 1, this.posY)
-
-        this.wavePath[3][0] = this.posX + 1;
-        this.wavePath[3][1] = 1 - this.height + this.posY + this.height + (this.nbBotW?.height ?? 0);
-
-        this.wavePath[4][0] = this.posX;
-        this.wavePath[4][1] = 1 - this.height + this.posY + this.height + (this.nbBotW?.height ?? 0);
+        this.wavePath[this.waveSubdivisions + 2][0] = this.posX;
+        this.wavePath[this.waveSubdivisions + 2][1] = 1 - this.height + this.posY + this.height + (this.nbBotW?.height ?? 0);
 
         planeManager.canvasManager.context.fillStyle = this.renderColor;
         planeManager.canvasManager.renderPath(this.wavePath);

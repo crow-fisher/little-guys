@@ -134,6 +134,8 @@ export class WaterGroup {
         freq = 1;
         db = .1;
 
+        this.sound.clear();
+        
         this.sound.set(posX, this.sound.get(posX) ?? new Map());
         this._mx = this.sound.get(posX);
         this._mx.set(posY, this._mx.get(posY) ?? []);
