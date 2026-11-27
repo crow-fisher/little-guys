@@ -1,3 +1,4 @@
+import { AudioManager } from "./audio/AudioManager.js";
 import { DebugOptions } from "./debugOptions.js";
 import { InputManager } from "./input/inputManager.js";
 import { MouseManager } from "./input/source/mouseManager.js";
@@ -11,6 +12,7 @@ import { WorldManager } from "./world/worldManager.js";
 
 export class MainManager {
     constructor() {
+        this.audioManager = new AudioManager();
         this.debugOptions = new DebugOptions();
         this.canvasManager = new CanvasManager();
         this.cameraManager = new CameraManager();
@@ -22,6 +24,7 @@ export class MainManager {
 
     }
     di() {
+        this.audioManager.di(this);
         this.canvasManager.di(this);
         this.cameraManager.di(this);
         this.rasterizationManager.di(this);
@@ -32,6 +35,7 @@ export class MainManager {
     }
 
     postConstruct() {
+        this.audioManager.postConstruct();
         this.canvasManager.postConstruct();
         this.cameraManager.postConstruct();
         this.rasterizationManager.postConstruct();
@@ -59,6 +63,8 @@ export class MainManager {
     }
 
     update() {
+        this.audioManager.update();
+
         this.uiManager.update();
         this.cameraManager.update();
         this.timeManager.update();

@@ -38,7 +38,6 @@ export class WaterSquare extends LiveSquare {
         this.outflowWaterNeighbor(this.nbLeftS);
         this.outflowWaterNeighbor(this.nbRightS);
         this.outflowWaterNeighbor(this.nbBotS);
-        this.outflowWaterNeighbor(this.nbTopS);
     }
     outflowWaterNeighbor(neighbor) {
         if (neighbor != null && neighbor.waterContainment < 0.5) {
