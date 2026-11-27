@@ -47,7 +47,7 @@ export class Box {
     }
     addSquare(pid, posX, posY, param) {
         let sq = this._addSquare(pid, posX, posY, param);
-        this.squares.set(sq.PID, sq);
+        this.plane.add(sq, this);
     }
     _addSquare(pid, posX, posY, param) {
         switch (pid) {

@@ -3,6 +3,7 @@ import { rgbToRgba } from "../../../../color/color.js";
 import { hsvToRgb, rgb2hsv } from "../../../../common.js";
 import { clamp } from "../../../../util/func.js";
 import { addVectors, multiplyVectorByScalarCopy, multiplyVectorByScalarDest, multiplyVectorsDest, multiplyVectorsMultDest } from "../../../../util/vector.js";
+import { PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { LiveSquare } from "./LiveSquare.js";
 
 // maps in form "water containment" / "matric pressure in atmospheres"
@@ -45,13 +46,13 @@ export class SoilSquare extends LiveSquare {
     update(box) {
         super.update(box);
         this.percolateInnerMoisture(box);
+        this.outflowWater(box);
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
             super.render(planeManager);
     }
     processRenderColor(box) {
-        box.lighting = [1, 1, 1];
         this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
     processMaterialConfig(materialConfig) {
@@ -61,7 +62,7 @@ export class SoilSquare extends LiveSquare {
         this.clay = materialConfig.clay;
         
         this.waterContainment = this.getInverseMatricPressure(materialConfig.waterContainment);
-
+        
         this.randomize();
 
         this.offsetHue = materialConfig.offsetHue;
@@ -118,6 +119,12 @@ export class SoilSquare extends LiveSquare {
         baseRet *= sandMult;
         this.waterflowRate = Math.max(1, baseRet) * (1 + 100 * this.type)
     }
+    percolateInnerMoisture(box) {
+        this.percolateNeighborMoisture(this.nbLeftS)
+        this.percolateNeighborMoisture(this.nbRightS)
+        this.percolateNeighborMoisture(this.nbBotS)
+        this.percolateNeighborMoisture(this.nbTopS)
+    }
     percolateNeighborMoisture(neighbor) {
         if (neighbor == null)
             return;
@@ -130,13 +137,15 @@ export class SoilSquare extends LiveSquare {
         this.waterContainment -= this._wfr;
         neighbor.waterContainment += this._wfr;
     }
-
-    percolateInnerMoisture(box) {
-        this.percolateNeighborMoisture(this.nbLeftS)
-        this.percolateNeighborMoisture(this.nbRightS)
-        this.percolateNeighborMoisture(this.nbBotS)
-        this.percolateNeighborMoisture(this.nbTopS)
+    outflowWater(box) {
+        if (this.nbCentW != null)
+            return;
+        if (this.waterContainment >= .47) {
+            box.addSquare(PID_WATER_LIVE_SQUARE, box.posX, box.posY, .01);
+            this.waterContainment -= .01;
+        }
     }
+
     getInversePressureGeneric(waterContainment, refArr) {
         return this.getPressureGeneric(waterContainment, Array.from(refArr.map((vec) => [vec[1], vec[0]])));
     }

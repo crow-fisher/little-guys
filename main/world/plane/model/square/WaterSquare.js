@@ -42,7 +42,7 @@ export class WaterSquare extends LiveSquare {
     }
     outflowWaterNeighbor(neighbor) {
         if (neighbor != null && neighbor.waterContainment < 0.5) {
-            this._cFlow = Math.min(this.height, (0.5 - neighbor.waterContainment) / neighbor.waterflowRate)
+            this._cFlow = Math.min(this.height, (0.5 - neighbor.waterContainment) / (neighbor.waterflowRate * 1.3))
             this.height -= this._cFlow;
             neighbor.waterContainment += this._cFlow;
             return 1;

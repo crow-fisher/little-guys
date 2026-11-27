@@ -16,7 +16,6 @@ export class Square {
         this.lastTick = Date.now();
     }
 
-
     destroy() {
     }
 
