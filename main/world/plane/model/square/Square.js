@@ -25,7 +25,7 @@ export class Square {
     }
     render(planeManager) {
         planeManager.canvasManager.context.fillStyle = this.renderColor;
-        planeManager.canvasManager.renderSquare2D(this.posX, this.posY, this.width, this.height);
+        planeManager.canvasManager.renderSquare2D(this.posX, this.posY + (1 - this.height), this.width, this.height);
         if (this.text != null) {
             this.renderText(planeManager, this.text)
         }

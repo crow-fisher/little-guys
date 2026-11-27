@@ -24,7 +24,7 @@ export const sandMatricPressureMap = [
     [0, -7],
     [0.06, -2],
     [0.5, 0]
-] 
+]
 
 export class SoilSquare extends LiveSquare {
     constructor(posX, posY, materialConfig) {
@@ -34,8 +34,12 @@ export class SoilSquare extends LiveSquare {
         this.colorSilt = [0, 0, 0];
         this.colorClay = [0, 0, 0];
 
+        this.waterflowRate = 1;
+        this.waterContainment = 0;
+
         this.processMaterialConfig(materialConfig);
         this.processMaterialColor();
+        this.processMaterialProperties();
 
     }
     update(box) {
@@ -50,12 +54,16 @@ export class SoilSquare extends LiveSquare {
         box.lighting = [1, 1, 1];
         this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
-    // variants
     processMaterialConfig(materialConfig) {
         this.type = materialConfig.type;
         this.sand = materialConfig.sand;
         this.silt = materialConfig.silt;
         this.clay = materialConfig.clay;
+
+        this.sand = 1;
+        this.silt = 0;
+        this.clay = 0;
+        
         this.waterContainment = this.getInverseMatricPressure(materialConfig.waterContainment + 3 * Math.sin(Date.now() / 100));
 
         this.randomize();
@@ -63,25 +71,11 @@ export class SoilSquare extends LiveSquare {
         this.offsetHue = materialConfig.offsetHue;
         this.offsetSaturation = materialConfig.offsetSaturation;
         this.offsetValue = materialConfig.offsetValue;
-        if (this.type >= 1) {
+        if (this.type == 1) {
             this.gravity = false;
         } else {
             this.gravity = true;
         }
-    }
-    processMaterialColor() {
-        this.materialColorBaseArr = [[[201, 144, 98], [61, 45, 33], [139, 76, 51]], [[60, 71, 134], [3, 0, 3], [130, 130, 151]]];
-        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][0], this.sand, this.colorSand);
-        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][1], this.silt, this.colorSilt);
-        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][2], this.clay, this.colorClay);
-        this.materialColorRaw = [
-            this.colorSand[0] + this.colorSilt[0] + this.colorClay[0],
-            this.colorSand[1] + this.colorSilt[1] + this.colorClay[1],
-            this.colorSand[2] + this.colorSilt[2] + this.colorClay[2]
-        ]
-        this.materialColorHsv = rgb2hsv(...this.materialColorRaw)
-        this.materialColorHsvAdj = addVectors(this.materialColorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
-        this.materialColorRgb = hsvToRgb(...this.materialColorHsvAdj);
     }
     randomize() {
         let rand1 = (Math.random() - 0.5) * 0.4;
@@ -98,19 +92,45 @@ export class SoilSquare extends LiveSquare {
         this.silt = clamp(this.silt, 0, 1 - this.clay);
         this.sand = 1 - (this.clay + this.silt);
     }
-    // waterflow mechanics
+    processMaterialColor() {
+        this.materialColorBaseArr = [[[201, 144, 98], [61, 45, 33], [139, 76, 51]], [[60, 71, 134], [3, 0, 3], [130, 130, 151]]];
+        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][0], this.sand, this.colorSand);
+        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][1], this.silt, this.colorSilt);
+        multiplyVectorByScalarDest(this.materialColorBaseArr[this.type][2], this.clay, this.colorClay);
+        this.materialColorRaw = [
+            this.colorSand[0] + this.colorSilt[0] + this.colorClay[0],
+            this.colorSand[1] + this.colorSilt[1] + this.colorClay[1],
+            this.colorSand[2] + this.colorSilt[2] + this.colorClay[2]
+        ]
+        this.materialColorHsv = rgb2hsv(...this.materialColorRaw)
+        this.materialColorHsvAdj = addVectors(this.materialColorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
+        this.materialColorRgb = hsvToRgb(...this.materialColorHsvAdj);
+    }
+    processMaterialProperties() {
+        this.processWaterflowProperties();
+    }
+    processWaterflowProperties() {
+        let clayRate = 2;
+        let siltRate = 1.5;
+        let sandRate = 0.92;
+        let power = 10;
+        let baseRet = (
+            this.sand * sandRate +
+            this.silt * siltRate +
+            this.clay * clayRate) ** power;
+        let sandMult = 1 + Math.max(0, this.sand - 0.9) * 40;
+        baseRet *= sandMult;
+        this.waterflowRate = Math.max(1, baseRet) * (1 + 100 * this.type)
+    }
     percolateNeighborMoisture(neighbor) {
         if (neighbor == null)
             return;
-
-
         this._smp = this.getMatricPressure() + this.getGravitationalPressure();
         this._nmp = neighbor.getMatricPressure() + neighbor.getGravitationalPressure();
         if (this._nmp > this._smp)
             return;
-        this._mpd = (this._smp - this._nmp);
-        this._wfr = clamp(this._mpd / 100, 0, this.waterContainment, (.5 - neighbor.waterContainment));
-        
+        this._mpd = (this._smp - this._nmp) / (this.waterflowRate + neighbor.waterflowRate);
+        this._wfr = clamp(this._mpd / 100, 0, this.waterContainment, (.5 - neighbor.waterContainment))
         this.waterContainment -= this._wfr;
         neighbor.waterContainment += this._wfr;
     }
@@ -120,7 +140,6 @@ export class SoilSquare extends LiveSquare {
         this.percolateNeighborMoisture(this.nbRightS)
         this.percolateNeighborMoisture(this.nbBotS)
         this.percolateNeighborMoisture(this.nbTopS)
-        return;
     }
     getInversePressureGeneric(waterContainment, refArr) {
         return this.getPressureGeneric(waterContainment, Array.from(refArr.map((vec) => [vec[1], vec[0]])));
@@ -169,7 +188,7 @@ export class SoilSquare extends LiveSquare {
         );
     }
     getGravitationalPressure() {
-        return 10 * -0.02 * 9.8 * this.posY;
+        return -0.02 * 9.8 * this.posY;
     }
 
 }   
