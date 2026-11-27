@@ -116,11 +116,16 @@ export class WaterGroup {
         (square.nbTopS == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
     }
 
-    getSound(posX, posY) {
+    getSound(aim, posX, posY) {
         let sum = 0;
         this.sound.keys().forEach((x) => this.sound.get(x).keys().forEach((y) => this.sound.get(x).get(y).forEach((arr) => {
             let d = getDist(arr[0], arr[1], posX, posY);
-            sum += Math.sin((Date.now() / 100) - d) / d;
+            sum += 0.125 * Math.sin(Date.now() / 100 + 10 * d)
+            // for (let f, i = 2; i < aim.audioAnalyser.frequencyBinCount; i++) {
+            //     f = i / 2;
+            //     if (isFinite(aim.frameData[i]))
+            //         sum += 10 ** 18 * Math.exp(aim.frameData[i]) * Math.sin((Date.now() / (2 ** f)) - d) / d;
+            // }
         })))
         return clamp(sum, -1);
     }
@@ -132,6 +137,6 @@ export class WaterGroup {
         this.sound.set(posX, this.sound.get(posX) ?? new Map());
         this._mx = this.sound.get(posX);
         this._mx.set(posY, this._mx.get(posY) ?? []);
-        this._mx.get(posY)[0] = [posX, posY, Date.now(), freq, db];
+        this._mx.get(posY)[0] = [posX, posY];
     }
 }
