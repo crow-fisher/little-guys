@@ -1,4 +1,4 @@
-import { PID_LIVE_SQUARE, PID_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 import { LiveSquare } from "./square/LiveSquare.js";
 import { SoilSquare } from "./square/SoilSquare.js";
 import { Square } from "./square/Square.js";
@@ -29,6 +29,7 @@ export class Box {
         this.squares.get(PID_SQUARE)?.render(planeManager);
         this.squares.get(PID_STATIC_SQUARE)?.render(planeManager);
         this.squares.get(PID_LIVE_SQUARE)?.render(planeManager);
+        this.squares.get(PID_SOIL_LIVE_SQUARE)?.render(planeManager);
         this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager);
         this.lightSource?.render(planeManager, this);
     }

@@ -1,6 +1,6 @@
 import { getDist } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
-import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 
 export class WaterGroup {
     constructor() {
@@ -16,13 +16,15 @@ export class WaterGroup {
     }
 
     flowTick() {
-        this.doWaterflow();
-        this.topLayerRoutine();
+        this.flowPrepare();
+        this.flowWaterflow();
+        this.flowTopLayer();
     }
-    doWaterflow() {
+    flowPrepare() {
         this.candKeys = Array.from(this.boxC.keys()).sort((a, b) => a - b);
         this.targKeys = Array.from(this.boxT.keys()).sort((a, b) => b - a);
-
+    }
+    flowWaterflow() {
         let i = 0;
         while (this.candKeys.length > i && this.targKeys.length > i) {
             let candKey = this.candKeys.at(i);
@@ -48,7 +50,7 @@ export class WaterGroup {
 
     }
 
-    topLayerRoutine() {
+    flowTopLayer() {
         if (this.candKeys.length <= 5) {
             return;
         }
@@ -83,12 +85,12 @@ export class WaterGroup {
 
             layer0Filter.forEach((box) => {
                 let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
-                if (boxW.height > 0 && boxW.nbLeft.squares.get(PID_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
+                if (boxW.height > 0 && boxW.nbLeft.squares.get(PID_SOIL_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
                     boxW.nbLeft.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height) 
                 }
 
-                if (boxW.height > 0 && boxW.nbRight.squares.get(PID_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
+                if (boxW.height > 0 && boxW.nbRight.squares.get(PID_SOIL_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
                     boxW.nbRight.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbRight.posX, boxW.nbRight.posY, boxW.height)
                 }
@@ -103,15 +105,15 @@ export class WaterGroup {
         this.boxC.set(box.posY, this.boxC.get(box.posY) ?? new Set());
         this.boxC.get(box.posY).add(box);
 
-        (square.nbLeftL == null && square.nbLeftW == null) ? this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set()) : null;
-        (square.nbRightL == null && square.nbRightW == null) ? this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set()) : null;
-        (square.nbBotL == null && square.nbBotW == null) ? this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set()) : null;
-        (square.nbTopL == null && square.nbTopW == null) ? this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set()) : null;
+        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.set(square.nbLeft.posY, this.boxT.get(square.nbLeft.posY) ?? new Set()) : null;
+        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.set(square.nbRight.posY, this.boxT.get(square.nbRight.posY) ?? new Set()) : null;
+        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.set(square.nbBot.posY, this.boxT.get(square.nbBot.posY) ?? new Set()) : null;
+        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.set(square.nbTop.posY, this.boxT.get(square.nbTop.posY) ?? new Set()) : null;
 
-        (square.nbLeftL == null && square.nbLeftW == null) ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
-        (square.nbRightL == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
-        (square.nbBotL == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
-        (square.nbTopL == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
+        (square.nbLeftS == null && square.nbLeftW == null) ? this.boxT.get(square.nbLeft.posY).add(square.nbLeft) : null;
+        (square.nbRightS == null && square.nbRightW == null) ? this.boxT.get(square.nbRight.posY).add(square.nbRight) : null;
+        (square.nbBotS == null && square.nbBotW == null) ? this.boxT.get(square.nbBot.posY).add(square.nbBot) : null;
+        (square.nbTopS == null && square.nbTopW == null) ? this.boxT.get(square.nbTop.posY).add(square.nbTop) : null;
     }
 
     getSound(posX, posY) {

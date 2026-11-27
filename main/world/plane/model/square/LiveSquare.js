@@ -1,7 +1,7 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
 import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest } from "../../../../util/vector.js";
-import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
 export class LiveSquare extends Square {
@@ -10,7 +10,7 @@ export class LiveSquare extends Square {
         this.gravity = true;
         this.grounded = false;
         this.height = 1;
-        this.PID = PID_LIVE_SQUARE;
+        this.PID = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
         this.speed = [0, 0];
         this.speedTick = [0, 0];
@@ -41,11 +41,11 @@ export class LiveSquare extends Square {
         this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
         
-        this.nbCentL = box.squares.get(PID_WATER_LIVE_SQUARE);
-        this.nbLeftL = this.nbLeft?.squares.get(PID_LIVE_SQUARE);
-        this.nbRightL = this.nbRight?.squares.get(PID_LIVE_SQUARE);
-        this.nbBotL = this.nbBot?.squares.get(PID_LIVE_SQUARE);
-        this.nbTopL = this.nbTop?.squares.get(PID_LIVE_SQUARE);
+        this.nbCentS = box.squares.get(PID_SOIL_LIVE_SQUARE);
+        this.nbLeftS = this.nbLeft?.squares.get(PID_SOIL_LIVE_SQUARE);
+        this.nbRightS = this.nbRight?.squares.get(PID_SOIL_LIVE_SQUARE);
+        this.nbBotS = this.nbBot?.squares.get(PID_SOIL_LIVE_SQUARE);
+        this.nbTopS = this.nbTop?.squares.get(PID_SOIL_LIVE_SQUARE);
         
         this.lnt = box.plane.planeManager.mainManager.timeManager.curDate;
     }
@@ -69,7 +69,7 @@ export class LiveSquare extends Square {
         addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
 
         let next = box.plane.getBox(...this.speedEnd, true);
-        let nextColSq = next.squares.get(this.PID) ?? next.squares.get(Math.floor(this.PID));
+        let nextColSq = next.squares.get(this.PID) ?? next.squares.get(PID_SOIL_LIVE_SQUARE);
 
         if (next == box) {
             this.posX = this.speedEnd[0];
