@@ -1,7 +1,6 @@
 import { getDist } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
 import { PID_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
-import { WaterSquare } from "./square/WaterSquare.js";
 
 export class WaterGroup {
     constructor() {
@@ -86,12 +85,12 @@ export class WaterGroup {
                 let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
                 if (boxW.height > 0 && boxW.nbLeft.squares.get(PID_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
-                    boxW.nbLeft.squares.set(PID_WATER_LIVE_SQUARE, new WaterSquare(boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height))
+                    boxW.nbLeft.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height) 
                 }
 
                 if (boxW.height > 0 && boxW.nbRight.squares.get(PID_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
-                    boxW.nbRight.squares.set(PID_WATER_LIVE_SQUARE, new WaterSquare(boxW.nbRight.posX, boxW.nbRight.posY, boxW.height))
+                    boxW.nbRight.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbRight.posX, boxW.nbRight.posY, boxW.height)
                 }
             })
             layer0Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = layer0Sum / layer0Filter.length + ((layer1Sum - layer1Filter.length) / layer0Filter.length)); 

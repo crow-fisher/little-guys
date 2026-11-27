@@ -1,3 +1,9 @@
+import { PID_LIVE_SQUARE, PID_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
+import { LiveSquare } from "./square/LiveSquare.js";
+import { SoilSquare } from "./square/SoilSquare.js";
+import { Square } from "./square/Square.js";
+import { WaterSquare } from "./square/WaterSquare.js";
+
 export class Box {
     constructor(plane, bid, posX, posY) {
         this.plane = plane;
@@ -20,7 +26,10 @@ export class Box {
         this.squares.values().forEach((sq) => sq?.update(this));
     }
     render(planeManager) {
-        this.squares.values().forEach((sq) => sq?.render(planeManager));
+        this.squares.get(PID_SQUARE)?.render(planeManager);
+        this.squares.get(PID_STATIC_SQUARE)?.render(planeManager);
+        this.squares.get(PID_LIVE_SQUARE)?.render(planeManager);
+        this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager);
         this.lightSource?.render(planeManager, this);
     }
     nbLeft(create = false) {
@@ -34,6 +43,20 @@ export class Box {
     }
     nbTop(create=false) {
         return this.plane.getBox(this.posX, this.posY - 1, create)
+    }
+    addSquare(pid, posX, posY, param) {
+        let sq = this._addSquare(pid, posX, posY, param);
+        this.squares.set(sq.PID, sq);
+    }
+    _addSquare(pid, posX, posY, param) {
+        switch (pid) {
+            case PID_SQUARE:
+                return new Square(posX, posY);
+            case PID_LIVE_SQUARE: // todo: fix 
+                return new SoilSquare(posX, posY, param);
+            case PID_WATER_LIVE_SQUARE:
+                return new WaterSquare(posX, posY, param);
+        }
     }
 
 }
