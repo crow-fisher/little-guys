@@ -130,21 +130,16 @@ export class WaterGroup {
 
             let myFreq = .08;
 
-            let freq = myFreq
-            let freqMult = 1 * (.01 / myFreq)
-            let offset = (d ** 0.5) * (freq * 1000);
-            sum += amp * Math.sin(Date.now() * freq + offset);
-
+            let freq, freqMult, offset;
             
+            let amp = 0;
             for (let i = 0; i < aim.audioAnalyser.frequencyBinCount; i += 1) {
-                amp += .01 * aim.frameData[i] / 255;
-                if ((i % sp == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
-                    // freq = (1 - i / aim.audioAnalyser.frequencyBinCount) * .0001;
+                amp += 1 * aim.frameData[i] / 255;
+                if (((i % sp) == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
                     freq = lerp(.01, .08, (i / aim.audioAnalyser.frequencyBinCount));
                     freqMult = 1 * (.01 / myFreq)
-                    
-                    sum += amp * Math.sin(Date.now() * freq + offset);
-                    
+                    offset = (d ** 0.5) * (freq * 1000);
+                    sum += freqMult * amp * Math.sin(Date.now() * freq + offset);
                     amp = 0;
                 }
             }
