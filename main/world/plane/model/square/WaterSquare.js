@@ -75,7 +75,7 @@ export class WaterSquare extends LiveSquare {
         if (this.nbTopW && (!this.nbTopW.nbTopW)) {
             return;
         }
-        this.waveSubdivisions = 10;
+        this.waveSubdivisions = 100;
 
         this.wavePath = this.wavePath ?? new Array(2 + this.waveSubdivisions + 1);
 

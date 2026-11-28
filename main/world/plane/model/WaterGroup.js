@@ -118,7 +118,7 @@ export class WaterGroup {
 
     getSound(aim, posX, posY) {
         let sum = 0;
-        let sp = 128;
+        let sp = 1;
 
         this.sound.keys().forEach((x) => this.sound.get(x).keys().forEach((y) => this.sound.get(x).get(y).forEach((arr) => {
             let d = getDist(arr[0], arr[1], posX, posY);
@@ -132,16 +132,14 @@ export class WaterGroup {
 
             let freq, freqMult, offset;
             
+            let maxFreq = 440 * (2 ** 6);
             let amp = 0;
-            for (let i = 0; i < aim.audioAnalyser.frequencyBinCount; i += 1) {
-                amp += 1 * aim.frameData[i] / 255;
-                if (((i % sp) == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
-                    freq = lerp(.01, .08, (i / aim.audioAnalyser.frequencyBinCount));
-                    freqMult = 1 * (.01 / myFreq)
-                    offset = (d ** 0.5) * (freq * 1000);
-                    sum += freqMult * amp * Math.sin(Date.now() * freq + offset);
-                    amp = 0;
-                }
+            for (let i = 0; i < 440 * (2 ** 4) / aim.frequencyPerBin; i += 1) {
+                amp = .5 * aim.frameData[i] / 128;
+                freq = lerp(.001, .08,  ((i + .5) * aim.frequencyPerBin) / maxFreq);
+                freqMult = 1;
+                offset = d * freq * 128 * i;
+                sum += freqMult * amp * Math.sin(Date.now() * freq + offset);
             }
         })))
         return sum
