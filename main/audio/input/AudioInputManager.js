@@ -10,7 +10,7 @@ export class AudioInputManager extends RuntimeComponent {
     postConstruct() {
         this.audioCtx = new AudioContext();
         this.audioAnalyser = this.audioCtx.createAnalyser();
-        this.audioAnalyser.fftSize = 1024;
+        this.audioAnalyser.fftSize = 512;
         this.frameData = new Uint8Array(this.audioAnalyser.fftSize);
 
         this.sampleRate = this.audioCtx.sampleRate; // Usually 44100 or 48000
@@ -26,7 +26,7 @@ export class AudioInputManager extends RuntimeComponent {
             .then((stream) => {
                 this.audioSrc = this.audioCtx.createMediaStreamSource(stream)
                 this.audioSrc.connect(this.audioAnalyser);
-                this.audioAnalyser.connect(this.audioCtx.destination);
+                // this.audioAnalyser.connect(this.audioCtx.destination);
             });
     }
 
