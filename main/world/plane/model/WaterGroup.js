@@ -1,4 +1,4 @@
-import { getDist, invlerp, processRangeToOne } from "../../../common.js";
+import { getDist, invlerp, lerp, processRangeToOne } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 
@@ -118,37 +118,36 @@ export class WaterGroup {
 
     getSound(aim, posX, posY) {
         let sum = 0;
-        let sp = 4;
+        let sp = 128;
 
         this.sound.keys().forEach((x) => this.sound.get(x).keys().forEach((y) => this.sound.get(x).get(y).forEach((arr) => {
             let d = getDist(arr[0], arr[1], posX, posY);
             // 1 min, 100 max
             // sum += 0.125 * Math.sin(Date.now() / 50 + 1 * d ** 0.5);
 
-            /// bounds: 
-            // at freq .02, amp .03
-            // at freq 1, 
 
-            let amp = .3;
-            let freq = .005;
+            // max min: 0.01. max: 0.08.
+
+            let myFreq = .08;
+
+            let freq = myFreq
+            let freqMult = 1 * (.01 / myFreq)
             let offset = (d ** 0.5) * (freq * 1000);
             sum += amp * Math.sin(Date.now() * freq + offset);
 
-
-            amp = .3
-            freq = .01;
-            offset = (d ** 0.5) * (freq * 1000);
-            sum += amp * Math.sin(Date.now() * freq + offset);
-
             
-            // for (let i = 2; i < aim.audioAnalyser.frequencyBinCount; i += 1) {
-            //         // amp += .01 * aim.frameData[i] / 255;
-            //     if ((i % sp == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
-            //         // freq = (1 - i / aim.audioAnalyser.frequencyBinCount) * .0001;
-            //         freq = 100;
-            //         sum += amp * Math.sin(Date.now() * freq + offset);
-            //     }
-            // }
+            for (let i = 0; i < aim.audioAnalyser.frequencyBinCount; i += 1) {
+                amp += .01 * aim.frameData[i] / 255;
+                if ((i % sp == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
+                    // freq = (1 - i / aim.audioAnalyser.frequencyBinCount) * .0001;
+                    freq = lerp(.01, .08, (i / aim.audioAnalyser.frequencyBinCount));
+                    freqMult = 1 * (.01 / myFreq)
+                    
+                    sum += amp * Math.sin(Date.now() * freq + offset);
+                    
+                    amp = 0;
+                }
+            }
         })))
         return sum
 
