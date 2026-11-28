@@ -10,10 +10,9 @@ export class AudioInputManager extends RuntimeComponent {
     postConstruct() {
         this.audioCtx = new AudioContext();
         this.audioAnalyser = this.audioCtx.createAnalyser();
-        this.frameData = new Uint8Array(this.audioCtx.sampleRate / 2);
+        this.audioAnalyser.fftSize = 1024;
+        this.frameData = new Uint8Array(this.audioAnalyser.fftSize);
 
-        this.audioAnalyser.fftSize = 512;
-        
         this.sampleRate = this.audioCtx.sampleRate; // Usually 44100 or 48000
         this.fftSize = this.audioAnalyser.fftSize; // 2048
         this.frequencyBinCount = this.audioAnalyser.frequencyBinCount; // 1024

@@ -134,10 +134,10 @@ export class WaterGroup {
             
             let maxFreq = 440 * (2 ** 6);
             let amp = 0;
-            for (let i = 0; i < 440 * (2 ** 4) / aim.frequencyPerBin; i += 1) {
-                amp = .5 * aim.frameData[i] / 128;
+            for (let i = 0; i < (aim.fftSize / 24); i += 1) {
+                amp = 6 * aim.frameData[i] / (256)
                 freq = lerp(.001, .08,  ((i + .5) * aim.frequencyPerBin) / maxFreq);
-                freqMult = 1;
+                freqMult = .0001 / freq
                 offset = d * freq * 128 * i;
                 sum += freqMult * amp * Math.sin(Date.now() * freq + offset);
             }
