@@ -1,4 +1,4 @@
-import { getDist } from "../../../common.js";
+import { getDist, invlerp, processRangeToOne } from "../../../common.js";
 import { clamp } from "../../../util/func.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 
@@ -66,7 +66,7 @@ export class WaterGroup {
             layer0.values().forEach((box) => {
                 let sq, sqn;
                 if (sq = box.squares.get((PID_WATER_LIVE_SQUARE)) != null) {
-                    sqn = sq.nbBotW ?? sq.nbLeftW ?? sq.nbRightW; 
+                    sqn = sq.nbBotW ?? sq.nbLeftW ?? sq.nbRightW;
                     if (sqn == null) {
                         return;
                     }
@@ -78,7 +78,7 @@ export class WaterGroup {
         }
         let layer0Filter = Array.from(layer0.values().filter((box) => box?.squares.get(PID_WATER_LIVE_SQUARE) != null))
         let layer1Filter = Array.from(layer1.values().filter((box) => box?.squares.get(PID_WATER_LIVE_SQUARE) != null))
-        
+
         if (layer0Filter.length > 4) {
             let layer0Sum = layer0Filter.map((s) => s.squares.get(PID_WATER_LIVE_SQUARE).height).reduce((a, b) => a + b, 0);
             let layer1Sum = layer1Filter.map((s) => s.squares.get(PID_WATER_LIVE_SQUARE).height).reduce((a, b) => a + b, 0);
@@ -87,7 +87,7 @@ export class WaterGroup {
                 let boxW = box.squares.get(PID_WATER_LIVE_SQUARE);
                 if (boxW.height > 0 && boxW.nbLeft.squares.get(PID_SOIL_LIVE_SQUARE) == null && boxW.nbLeft.squares.get(PID_WATER_LIVE_SQUARE) == null) {
                     boxW.height /= 2;
-                    boxW.nbLeft.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height) 
+                    boxW.nbLeft.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbLeft.posX, boxW.nbLeft.posY, boxW.height)
                 }
 
                 if (boxW.height > 0 && boxW.nbRight.squares.get(PID_SOIL_LIVE_SQUARE) == null && boxW.nbRight.squares.get(PID_WATER_LIVE_SQUARE) == null) {
@@ -95,9 +95,9 @@ export class WaterGroup {
                     boxW.nbRight.addSquare(PID_WATER_LIVE_SQUARE, boxW.nbRight.posX, boxW.nbRight.posY, boxW.height)
                 }
             })
-            layer0Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = layer0Sum / layer0Filter.length + ((layer1Sum - layer1Filter.length) / layer0Filter.length)); 
-            layer1Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = 1); 
-            
+            layer0Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = layer0Sum / layer0Filter.length + ((layer1Sum - layer1Filter.length) / layer0Filter.length));
+            layer1Filter.forEach((box) => box.squares.get(PID_WATER_LIVE_SQUARE).height = 1);
+
         }
     }
 
@@ -118,16 +118,40 @@ export class WaterGroup {
 
     getSound(aim, posX, posY) {
         let sum = 0;
+        let sp = 4;
+
         this.sound.keys().forEach((x) => this.sound.get(x).keys().forEach((y) => this.sound.get(x).get(y).forEach((arr) => {
             let d = getDist(arr[0], arr[1], posX, posY);
-            sum += 0.125 * Math.sin(Date.now() / 100 + 10 * d)
-            // for (let f, i = 2; i < aim.audioAnalyser.frequencyBinCount; i++) {
-            //     f = i / 2;
-            //     if (isFinite(aim.frameData[i]))
-            //         sum += 10 ** 18 * Math.exp(aim.frameData[i]) * Math.sin((Date.now() / (2 ** f)) - d) / d;
+            // 1 min, 100 max
+            // sum += 0.125 * Math.sin(Date.now() / 50 + 1 * d ** 0.5);
+
+            /// bounds: 
+            // at freq .02, amp .03
+            // at freq 1, 
+
+            let amp = .3;
+            let freq = .005;
+            let offset = (d ** 0.5) * (freq * 1000);
+            sum += amp * Math.sin(Date.now() * freq + offset);
+
+
+            amp = .3
+            freq = .01;
+            offset = (d ** 0.5) * (freq * 1000);
+            sum += amp * Math.sin(Date.now() * freq + offset);
+
+            
+            // for (let i = 2; i < aim.audioAnalyser.frequencyBinCount; i += 1) {
+            //         // amp += .01 * aim.frameData[i] / 255;
+            //     if ((i % sp == 0) && isFinite(aim.frameData[i]) && aim.frameData[i] != 0) {
+            //         // freq = (1 - i / aim.audioAnalyser.frequencyBinCount) * .0001;
+            //         freq = 100;
+            //         sum += amp * Math.sin(Date.now() * freq + offset);
+            //     }
             // }
         })))
-        return clamp(sum, -1);
+        return sum
+
     }
 
     addSound(posX, posY, freq, db) {
@@ -135,7 +159,7 @@ export class WaterGroup {
         db = .1;
 
         this.sound.clear();
-        
+
         this.sound.set(posX, this.sound.get(posX) ?? new Map());
         this._mx = this.sound.get(posX);
         this._mx.set(posY, this._mx.get(posY) ?? []);

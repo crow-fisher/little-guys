@@ -9,12 +9,12 @@ export class AudioInputManager extends RuntimeComponent {
 
     postConstruct() {
         this.audioCtx = new AudioContext();
+        console.log(this.audioCtx.sampleRate);
         this.audioAnalyser = this.audioCtx.createAnalyser();
-        this.audioAnalyser.fftSize = 64;
-        this.frameData = new Float32Array(this.audioAnalyser.frequencyBinCount);
+        this.frameData = new Uint8Array(this.audioCtx.sampleRate / 2);
 
         for (let i = 0; i < this.frameData.length; i++) {
-            this.frameData[i] = -127;
+            this.frameData[i] = 0;
         }
         navigator.mediaDevices
             .getUserMedia({ video: false, audio: true })
@@ -31,8 +31,7 @@ export class AudioInputManager extends RuntimeComponent {
         }
 
         if (this.recording) {
-            this.audioAnalyser.getFloatFrequencyData(this.frameData);
-
+            this.audioAnalyser.getByteFrequencyData(this.frameData);
         }
         
     }
