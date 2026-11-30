@@ -16,7 +16,7 @@ export class PlaneManager extends RuntimeComponent {
         this.blockManager = blockManager;
         this.staticPlanes = [];
         this.livePlanes = [];
-        this.planes = [null, this.staticPlanes, this.livePlanes]
+        this.planes = [null, this.staticPlanes, this.livePlanes];
     }
 
     di(mainManager) {

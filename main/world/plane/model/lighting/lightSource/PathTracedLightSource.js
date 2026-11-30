@@ -9,24 +9,24 @@ export class PathTracedLightSource extends LightSource {
         this.strength = 1;
         this.raysSet = new Array(this.numRays);
         this.raysSort = new Map();
-        this.raysQueue = new Set();
+        this.raysQueue = new Array();
     }
 
     reprocessRay(ray, box) {
         ray.sort((a, b) =>
-            getDist(a.posX, a.posY, box.posX, box.posY) -
-            getDist(b.posX, b.posY, box.posX, box.posY)
+            getDist(a.posX, a.posY, box.posX, box.posY, 1) -
+            getDist(b.posX, b.posY, box.posX, box.posY, 1)
         );
-        let m = .003 * this.strength;;
+        this._m = .003 * this.strength;;
 
         for (let i = 0, b; i < ray.length; i++) {
             b = ray[i];
-            multiplyVectorByScalarDest(this.color, this.color[3] * m, b.lightingSource.get(this.id));
+            multiplyVectorByScalarDest(this.color, this.color[3] * this._m, b.lightingSource.get(this.id));
             subtractVectorsDest(b.lightingSource.get(this.id), b.lightingSourcePrev.get(this.id), b.lightingSourceDelt.get(this.id));
             copyVecValue(b.lightingSource.get(this.id), b.lightingSourcePrev.get(this.id));
             addVectors(b.lighting, b.lightingSourceDelt.get(this.id));
             
-            m *= (0.97 ** b.lfrSquare)
+            this._m *= (0.97 ** b.lfrSquare)
         }
     }
 
@@ -43,14 +43,16 @@ export class PathTracedLightSource extends LightSource {
             this.raysSet[this._rDr].add(tickBox.bid);
             this.raysSort.get(this._rDr).push(tickBox);
         }
-        this.raysQueue.add(this._rDr);
+        this.raysQueue.push(this._rDr);
     }
 
     update(plane, box) {
         super.update(plane, box);
-        if (this.raysQueue.size > 0 && Math.random() > .9) {
-            this.raysQueue.forEach((idx) => this.reprocessRay(this.raysSort.get(idx), box));
-            this.raysQueue.clear();
+        let l = Math.min(this.raysQueue.length, 128);
+        for (let i = 0; i < l; i++) {
+            this.reprocessRay(this.raysSort.get(this.raysQueue[i]), box);
         }
+        this.raysQueue = this.raysQueue.slice(l);
+
     }
 }

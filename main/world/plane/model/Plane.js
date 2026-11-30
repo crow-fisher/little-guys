@@ -25,7 +25,6 @@ export class Plane {
     }
     initSunLightEmitter() {
         let sunLightEmitter = new LightEmitter();
-        
         let px, py, ls, box, num = 10;
         for (let i = 0; i < num; i++) {
             px = Math.floor(lerp(this.wws(), this.wwe(), (i / num)));
@@ -116,7 +115,7 @@ export class Plane {
                 continue;
             for (let j = this.whe(); j >= this.whs(); j--) {
                 let b = this.getBox(i, j);
-                if (b) {
+                if (b && b.squares.size > 0) {
                     this.tickBoxes.push(b);
                     this.lightingHash |= (b.lightingSource.size * i * j);
                 }
