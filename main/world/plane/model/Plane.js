@@ -70,7 +70,7 @@ export class Plane {
     getBox(px, py, create = false) {
         px = Math.ceil(px);
         py = Math.ceil(py);
-        
+
         this.boxes.set(px, this.boxes.get(px) ?? new Map());
         if (create && this.boxes.get(px).get(py) == null) {
             this._b = new Box(this, this.bid++, px, py);
@@ -86,6 +86,7 @@ export class Plane {
         this.updateTickBoxes();
         this.updateBoxes();
         this.updateLightEmitters();
+        this.updateAtmosphere();
         this.dirtyBoxes.clear();
     }
 
@@ -118,10 +119,20 @@ export class Plane {
 
     updateBoxes() {
         this.tickBoxes.forEach((b) => {
-                if (b.update(this)) {
-                    this.dirtyBoxes.add(b);
-                }
+            if (b.update(this)) {
+                this.dirtyBoxes.add(b);
+            }
         });
+    }
+
+    updateAtmosphere() {
+        for (let i = this.wws(); i <= this.wwe(); i++) {
+            if (this.boxes.get(i) == null)
+                continue;
+            for (let j = this.whe(); j >= this.whs(); j--) {
+                this.getBox(i, j)?.atmosphereTick();
+            }
+        }
     }
 
     render() {

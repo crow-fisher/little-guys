@@ -19,6 +19,7 @@ export class Box {
         this.lfrSquare = 0;
         this.plfrSquare = 0;
         this.lastTouched = Date.now();
+        this.airPressure = 1;
     }
     update() {
         this._ltt = this.plane.planeManager.mainManager.timeManager.curDate;
@@ -64,6 +65,10 @@ export class Box {
             case PID_WATER_LIVE_SQUARE:
                 return new WaterSquare(posX, posY, param);
         }
+    }
+
+    atmosphereTick() {
+
     }
 
 }
