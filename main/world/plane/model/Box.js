@@ -17,13 +17,19 @@ export class Box {
         this.lighting = [.1, .1, .1];
         this.squares = new Map();
         this.lfrSquare = 0;
+        this.plfrSquare = 0;
         this.lastTouched = Date.now();
     }
     update() {
         this._ltt = this.plane.planeManager.mainManager.timeManager.curDate;
         this.lightingHash = this.plane.lightingHash;
-        this.lightSource?.update(this.plane, this);
         this.squares.values().forEach((sq) => sq?.update(this));
+        this.lightSource?.update(this.plane, this);
+
+        this.dirty = (this.lfrSquare != this.plfrSquare);
+        this.plfrSquare = this.lfrSquare;
+        return this.dirty;
+
     }
     render(planeManager) {
         this.squares.get(PID_SQUARE)?.render(planeManager);

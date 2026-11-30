@@ -88,7 +88,7 @@ export class TimeManager extends RuntimeComponent {
 
     timeTick() {
         this.curDate = Date.now();
-        this.dt = (this.curDate - this.lastTimeTick);
+        this.dt = Math.min(100, (this.curDate - this.lastTimeTick));
         if (this.curTimeScale == 0) {
             this.dDay = 0;
         } else {

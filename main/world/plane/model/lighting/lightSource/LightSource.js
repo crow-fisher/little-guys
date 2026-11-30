@@ -39,8 +39,8 @@ export class LightSource {
             tickBox.lightingSource.set(this.id, tickBox.lightingSource.get(this.id) ?? [0, 0, 0])
             tickBox.lightingSourcePrev.set(this.id, tickBox.lightingSourcePrev.get(this.id) ?? [0, 0, 0])
             tickBox.lightingSourceDelt.set(this.id, tickBox.lightingSourceDelt.get(this.id) ?? [0, 0, 0])
-
-            this.calculateLighting(box, tickBox);
+            if (tickBox.lfrSquare > 0)
+                this.calculateLighting(box, tickBox);
 
         });
     }

@@ -1,6 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest } from "../../../../util/vector.js";
+import { addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
@@ -15,6 +15,7 @@ export class LiveSquare extends Square {
         this.speed = [0, 0];
         this.speedTick = [0, 0];
         this.speedEnd = [0, 0];
+        this.speedNorm = [0, 0];
     }
     update(box) {
         super.update(box);

@@ -52,7 +52,6 @@ export class Plane {
         }
         if (fromBox) {
             fromBox.squares.delete(square.PID);
-            this.dirtyBoxes.add(fromBox);
             fromBox.lfrSquare -= square.lfr;
 
             if (square.posY < this.planeManager.cameraManager.windowHeightStart) {
@@ -62,7 +61,6 @@ export class Plane {
         }
         if (toBox && toBox.squares.get(square.PID) == null) {
             toBox.squares.set(square.PID, square);
-            this.dirtyBoxes.add(toBox);
             toBox.lfrSquare += square.lfr;
         } else {
             square.destroy();
@@ -80,9 +78,6 @@ export class Plane {
             this.dirtyBoxes.add(this._b);
         } else {
             this._b = this.boxes.get(px).get(py);
-            if (this._b && this.planeManager.mainManager.timeManager.curDay - this._b._ltt > this.planeManager.mainManager.timeManager.dt) {
-                this.dirtyBoxes.add(this._b);
-            }
         }
         return this._b
     }
@@ -109,15 +104,13 @@ export class Plane {
 
     updateTickBoxes() {
         this.tickBoxes.length = 0;
-        this.lightingHash = 0;
         for (let i = this.wws(); i <= this.wwe(); i++) {
             if (this.boxes.get(i) == null)
                 continue;
             for (let j = this.whe(); j >= this.whs(); j--) {
-                let b = this.getBox(i, j);
+                let b = this.getBox(i, j, true);
                 if (b && b.squares.size > 0) {
                     this.tickBoxes.push(b);
-                    this.lightingHash |= (b.lightingSource.size * i * j);
                 }
             }
         }
@@ -125,10 +118,9 @@ export class Plane {
 
     updateBoxes() {
         this.tickBoxes.forEach((b) => {
-            if (b.lightingHash != this.lightingHash) {
-                this.dirtyBoxes.add(b);
-            };
-            b.update(this);
+                if (b.update(this)) {
+                    this.dirtyBoxes.add(b);
+                }
         });
     }
 
