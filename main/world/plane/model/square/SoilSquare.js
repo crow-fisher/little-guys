@@ -38,10 +38,8 @@ export class SoilSquare extends LiveSquare {
         this.waterflowRate = 1;
         this.waterContainment = 0;
 
-        this.processMaterialConfig(materialConfig);
-        this.processMaterialColor();
-        this.processMaterialProperties();
-
+        this.setMaterialConfig(materialConfig);
+        
     }
     update(box) {
         super.update(box);
@@ -52,6 +50,14 @@ export class SoilSquare extends LiveSquare {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
             super.render(planeManager);
     }
+
+    setMaterialConfig(materialConfig) {
+        if (materialConfig) {
+            this.processMaterialConfig(materialConfig);
+            this.processMaterialColor();
+            this.processMaterialProperties();
+        }
+    }
     processRenderColor(box) {
         this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
@@ -60,10 +66,9 @@ export class SoilSquare extends LiveSquare {
         this.sand = materialConfig.sand;
         this.silt = materialConfig.silt;
         this.clay = materialConfig.clay;
-        
+
         this.waterContainment = this.getInverseMatricPressure(materialConfig.waterContainment);
-        
-        this.randomize();
+        this.randomize(materialConfig);
 
         this.offsetHue = materialConfig.offsetHue;
         this.offsetSaturation = materialConfig.offsetSaturation;
@@ -74,10 +79,13 @@ export class SoilSquare extends LiveSquare {
             this.gravity = true;
         }
     }
-    randomize() {
-        let rand1 = (Math.random() - 0.5) * 0.4;
-        let rand2 = (Math.random() - 0.5) * 0.4;
-        let rand3 = (Math.random() - 0.5) * 0.4;
+    randomize(materialConfig) {
+        if (materialConfig.randFactor == 0) {
+            return;
+        }
+        let rand1 = (Math.random() - 0.5) * materialConfig.randFactor;
+        let rand2 = (Math.random() - 0.5) * materialConfig.randFactor;
+        let rand3 = (Math.random() - 0.5) * materialConfig.randFactor;
         this.clay *= (1 + rand1);
         this.silt *= (1 + rand2);
         this.sand *= (1 + rand3);
