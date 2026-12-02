@@ -8,7 +8,8 @@ import { PathTracedLightSource } from "./model/lighting/lightSource/PathTracedLi
 import { Square } from "./model/square/Square.js";
 import { WaterSquare } from "./model/square/WaterSquare.js";
 import { SoilSquare } from "./model/square/SoilSquare.js";
-import { PID_SOIL_LIVE_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
+import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "./const/squarePID.js";
+import { LiveSquare } from "./model/square/LiveSquare.js";
 
 export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
@@ -139,25 +140,16 @@ export class PlaneManager extends RuntimeComponent {
         if (box == null) {
             return;
         }
+
+                
         switch (this.mcc.live.mode) {
             case 0:
                 if (this.mouseManager.isButtonPressed(2)) {
-                    if (box.squares.get(this.mcc.plane.active) != null) {
-                        this.activePlane().move(box.squares.get(this.mcc.plane.active), null, box);
+                    if (box.squares.get(PID_SOIL_LIVE_SQUARE) != null) {
+                        this.activePlane().delete(box.squares.get(PID_SOIL_LIVE_SQUARE), box);
                     }
                 } else {
-                    let newSq;
-                    switch (this.mcc.live.materialConfig.type) {
-                        case 2:
-                            return this.waterBrush(box);
-
-                        case 0:
-                        case 1:
-                            newSq = new SoilSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
-                            break;
-                        default:
-                            newSq = new Square(this._sxc, this._syc);
-                    }
+                    let newSq = new SoilSquare(this._sxc, this._syc, this.mcc.live.materialConfig);
                     this.activePlane().add(newSq, box);
                 }
                 break;
@@ -181,6 +173,8 @@ export class PlaneManager extends RuntimeComponent {
                     break;
                 waterSq.waterGroup?.addSound(box.posX, box.posY, .001, .00001);
                 break;
+            case 3:
+                return this.waterBrush(box);
             default:
                 return;
         }

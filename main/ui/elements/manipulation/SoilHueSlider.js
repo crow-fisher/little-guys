@@ -33,7 +33,6 @@ export class SoilHueSlider extends WindowElement {
             gradient.addColorStop(1, rgbToHex(...this.samples[i + 1].materialColorRgb));
             
             this.window.getContext().fillStyle = gradient;
-
             this.window.getContext().fillRect(startX + (i * w), startY, w, startY);
         }
     }

@@ -60,12 +60,6 @@ export class LiveSquare extends Square {
         if (!this.gravity) {
             return;
         }
-
-        if (this.grounded) {
-            this.grounded = false;
-        }
-
-
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick)
         addVec2Dest([this.posX, this.posY], this.speedTick, this.speedEnd);
 
@@ -77,6 +71,7 @@ export class LiveSquare extends Square {
             this.posY = this.speedEnd[1];
         } else {
             if (nextColSq == null) {
+                this.grounded = false;
                 this.posX = this.speedEnd[0];
                 this.posY = this.speedEnd[1];
                 box.plane.move(this, box, next);
