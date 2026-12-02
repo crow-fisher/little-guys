@@ -2,7 +2,6 @@ import { Component } from "../../Component.js";
 import { Container } from "../../Container.js";
 import { TextBackground } from "../../elements/TextBackground.js";
 import { Toggle } from "../../elements/Toggle.js";
-import { UI_CENTER } from "../../UIData.js";
 
 import { ColorActiveColor } from "../../elements/color/ColorActiveColor.js";
 import { ColorHueSliderWheel } from "../../elements/color/ColorHueSliderWheel.js";
@@ -20,23 +19,23 @@ export class ManipulationComponent extends Component {
         super(uiManager, activeFunc);
         this.name = "ManipulationComponent";
         this.configInit();
-        // this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr(), UI_CENTER, () => this.uiManager.getColorInactive(.5)))  
-        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER, () => this.uiManager.getColorInactive(1.55), .75, "manipulation"))
+        // this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr(), "UI_CENTER", () => this.uiManager.getColorInactive(.5)))  
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorInactive(1.55), .75, "manipulation"))
 
-        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), UI_CENTER, () => this.uiManager.getColorInactive(1.4), .75, "brush size"))
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), "UI_CENTER", () => this.uiManager.getColorInactive(1.4), .75, "brush size"))
         this.container.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoBrush().brushSize, (v) => this.gcoBrush().brushSize = v,
             0, 25, 150, 0.2));
 
-        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), UI_CENTER, () => this.uiManager.getColorInactive(1.4), .75, "brush strength"))
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), "UI_CENTER", () => this.uiManager.getColorInactive(1.4), .75, "brush strength"))
         this.container.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoBrush().brushStrength, (v) => this.gcoBrush().brushStrength = v,
             -1000, 100, 150, 0.2));
         let rowActivePlane = new Container(0);
         this.container.addElement(rowActivePlane);
-        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoPlane().active == 0, (v) => this.gcoPlane().active = 0,
             "static", () => "#863c3c", () => "#FFFFFF"));
 
-        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoPlane().active == 1, (v) => this.gcoPlane().active = 1,
             "live", () => "#863c3c", () => "#FFFFFF"));
 
@@ -46,11 +45,11 @@ export class ManipulationComponent extends Component {
         this.container.addElement(this.liveCC);
 
 
-        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
                     () => this.gcoStatic().replaceMode == 0, (v) => this.gcoStatic().replaceMode = 0,
             "replace", () => "#5c5752", () => "#d3c7bb"));
             
-        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+        this.staticCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
                     () => this.gcoStatic().replaceMode == 1, (v) => this.gcoStatic().replaceMode = 1,
             "don't", () => "#5c5752", () => "#d3c7bb"));
 
@@ -58,14 +57,14 @@ export class ManipulationComponent extends Component {
         this.staticCC.addElement(new ColorHueSliderWheel(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
         this.staticCC.addElement(new ColorSaturationValueArea(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
         this.staticCC.addElement(new ColorInputTarget(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
-        this.staticCC.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER, () => this.uiManager.getColorInactive(1.4), .75, "active"))
+        this.staticCC.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorInactive(1.4), .75, "active"))
         this.staticCC.addElement(new ColorActiveColor(this.window, () => this.gcvSizeX(), () => this.ggvdH1()));
         this.staticCC.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoColorConfig().a, (a) => this.setOpacity(clamp(a)),
             -.1, 1.1, 150, 0.2));
 
 
 
-        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().mode == 0, (v) => this.gcoLive().mode = 0,
             "soil/dirt", () => "#5c5752", () => "#d3c7bb"));
         let materialCC = new ConditionalContainer(1, () => this.gcoLive().mode == 0)
@@ -73,16 +72,16 @@ export class ManipulationComponent extends Component {
         this.liveCC.addElement(materialCC);
         let rowLiveMaterial = new Container(0);
         materialCC.addElement(rowLiveMaterial);
-        rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().materialConfig.type == 0, (v) => this.gcoLive().materialConfig.type = 0,
             "soil", () => "#744b22", () => "#9b6630"));
 
 
-        rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().materialConfig.type == 1, (v) => this.gcoLive().materialConfig.type = 1,
             "rock", () => "#2a615a", () => "#bbd3d0"));
 
-        this.liveCC.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().materialConfig.type == 2, (v) => this.gcoLive().materialConfig.type = 2,
             "water", () => "#2a615a", () => "#bbd3d0"));
         
@@ -90,15 +89,15 @@ export class ManipulationComponent extends Component {
         
         let rowVisibilityMask = new Container(0);
         this.liveCC.addElement(rowVisibilityMask);
-        rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => (this.gcoLive().visibilityMask & 1) == 1, (c, v = this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~1 : v | 1),
             "world", () => "#744b22", () => "#9b6630"));
 
-        rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
+        rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
             () => (this.gcoLive().visibilityMask & 2) == 2, (c, v = this.gcoLive().visibilityMask) => this.gcoLive().visibilityMask = (!c ? v & ~2 : v | 2),
             "light", () => "#5c5752", () => "#d3c7bb"));
 
-        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().mode == 1, (v) => this.gcoLive().mode = 1,
             "light", () => "#5c5752", () => "#d3c7bb"));
 
@@ -109,12 +108,12 @@ export class ManipulationComponent extends Component {
         lightCC.addElement(new ColorHueSliderWheel(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
         lightCC.addElement(new ColorSaturationValueArea(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
         lightCC.addElement(new ColorInputTarget(this.window, () => this.gcvSizeX(), () => this.gcvSizeX()));
-        lightCC.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER, () => this.uiManager.getColorInactive(1.4), .75, "active"))
+        lightCC.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorInactive(1.4), .75, "active"))
         lightCC.addElement(new ColorActiveColor(this.window, () => this.gcvSizeX(), () => this.ggvdH1()));
         lightCC.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoColorConfig().a, (a) => this.setOpacity(a),
             -1, 1, 150, 0.2));
 
-        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), UI_CENTER,
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
             () => this.gcoLive().mode == 2, (v) => this.gcoLive().mode = 2,
             "sound", () => "#5c5752", () => "#d3c7bb"));
 

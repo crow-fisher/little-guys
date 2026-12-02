@@ -1,4 +1,3 @@
-import { UI_CENTER } from "../UIData.js";
 import { WindowElement } from "../WindowElement.js";
 
 export class TextBackground extends WindowElement {
@@ -20,7 +19,7 @@ export class TextBackground extends WindowElement {
         this.window.getContext().fillRect(startX, startY, this.sizeXFunc(), this.sizeYFunc());
         if (this.text) {
             this.window.getContext().fillStyle = "#000000"
-            if (this.textOffset == UI_CENTER) {
+            if (this.textOffset == "UI_CENTER") {
                 this.window.getContext().textAlign = 'center';
                 this.window.getContext().fillText(this.text, startX + this.sizeXFunc() / 2, startY + (this.sizeYFunc() / 2))
             } else {

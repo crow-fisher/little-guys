@@ -1,6 +1,5 @@
 import { COLOR_BLACK } from "../../colors.js";
 import { UI_BIGDOTHOLLOW, UI_BIGDOTSOLID } from "../../common.js";
-import { UI_CENTER } from "../UIData.js";
 import { WindowElement } from "../WindowElement.js";
 
 export class RadioToggleLabel extends WindowElement {
@@ -32,7 +31,7 @@ export class RadioToggleLabel extends WindowElement {
         this.window.getContext().fillRect(startX, startY, this.sizeXFunc(), this.sizeYFunc());
         this.window.getContext().fillStyle = COLOR_BLACK;
 
-        if (this.offsetX == UI_CENTER) {
+        if (this.offsetX == "UI_CENTER") {
             this.window.getContext().textAlign = 'center';
             this.window.getContext().fillText(startChar + this.label, startX + this.sizeXFunc() / 2, startY + (this.sizeYFunc() / 2))
         } else {

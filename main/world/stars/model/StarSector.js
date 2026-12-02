@@ -1,9 +1,6 @@
-import { calculateStatistics, invlerp, lerp, processRangeToOne, rgbToRgba } from "../../../common.js";
-import { loadGD, UI_SH_MINSIZE, UI_SH_DISTPOWERMULT, UI_SH_MAXLUMINENCE, UI_SH_MINLUMINENCE, UI_SH_STYLE_BRIGHTNESS_B, UI_SH_STYLE_BRIGHTNESS_A, UI_SH_STYLE_SIZE_A, UI_SH_STYLE_SIZE_B, UI_AA_PLOT_SELECTRADIUS, UI_AA_PLOT_LOCALITY_SELECTMODE, UI_TOPBAR_AA, UI_SH_STYLE_SIZE_C, UI_SH_MAXSIZE, UI_SH_STYLE_BRIGHTNESS_C, UI_CAMERA_FOV, UI_AA_SETUP_COLORMODE, UI_CAMERA_OFFSET_VEC } from "../../../ui/UIData.js";
-import { hsvToHex } from "../../../color/color.js";
-import { renderLine, renderPointLabel } from "../../../rendering/renderFunctions.js";
+import { invlerp, lerp, processRangeToOne, rgbToRgba } from "../../../common.js";
 import { CoordinateSet } from "../../../rendering/model/CoordinateSet.js";
-import { addScalarMultToVec3, addVec3Dest, addVec3Mult, addVec3MultDest, addVec3MultDestAdd, addVectors, copyVecValue, getVec3Length, getVec3LengthSquared, normalizeVec3 } from "../../../util/vector.js";
+import { addScalarMultToVec3, addVec3Mult, addVec3MultDest, copyVecValue, getVec3LengthSquared, normalizeVec3 } from "../../../util/vector.js";
 import { DO_K_RENDERMODE, DO_K_RENDERMODE_BWPRINT } from "../../../debugOptions.js";
 
 const Z_VISIBLE = 0b10;
@@ -101,13 +98,12 @@ export class StarSector {
 
     getLocalitySelectParams() {
         return [
-            loadGD(UI_AA_PLOT_LOCALITY_SELECTMODE),
-            loadGD(UI_AA_PLOT_SELECTRADIUS)
+           0, 0
         ];
     }
 
     getRenderMode() {
-        return loadGD(UI_AA_SETUP_COLORMODE) != "default";
+        return true;
     }
 
     setFunc(func) {

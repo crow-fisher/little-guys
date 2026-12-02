@@ -10,7 +10,6 @@ export class SoilHueSlider extends WindowElement {
         this.window.getContext().fillRect(startX, startY, this.sizeXFunc(), this.sizeYFunc());
 
         for (let i = 0; i < this.sizeXFunc() / 4; i++) {
-            // this.samples[i] = this.samples[i] ?? new 
         }
     }
     interact(posX, posY) {

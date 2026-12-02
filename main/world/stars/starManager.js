@@ -1,11 +1,7 @@
-import { calculateStatistics, combineColorMultArrDest, hsv2rgb, invlerp, lerp } from "../../common.js";
-import { CoordinateSet } from "../../rendering/model/CoordinateSet.js";
+import { calculateStatistics } from "../../common.js";
 import { renderLine } from "../../rendering/renderFunctions.js";
 import { RuntimeComponent } from "../../runtimeComponent.js";
-import { loadGD, saveGD, UI_AA_LABEL_GRAPH, UI_AA_LABEL_STARS, UI_AA_PLOT_SELECT_NAMED_STARS, UI_AA_PLOT_XKEY, UI_AA_PLOT_YKEY, UI_AA_SETUP_COLORMODE, UI_AA_SETUP_MIN, UI_AA_SETUP_POW, UI_AA_SETUP_WINDOW_SIZE, UI_CAMERA_FOV, UI_CAMERA_OFFSET_VEC, UI_SH_COLORSHIFT, UI_SH_MINLUMINENCE, UI_SH_MINMODE, UI_SH_TARGETNUMSTARS, UI_STARMAP_CONSTELLATION_BRIGHTNESS, UI_TOPBAR_AA } from "../../ui/UIData.js";
-import { clamp } from "../../util/func.js";
 import { HipparcosCatalog } from "./catalog/HipparcosCatalog.js";
-import { PastelCatalog } from "./catalog/PastelCatalog.js";
 import { StellariumCatalog } from "./catalog/StellariumCatalog.js";
 import { StarSector } from "./model/StarSector.js";
 import { adjustBoundsToIncludePoint, cartesianToSectorIndex, sectorToCartesianBounds } from "./starManagerUtil.js";
@@ -84,7 +80,7 @@ export class StarManager extends RuntimeComponent {
     sortAndRender() {
         this._sectorsIterArr = this._sectorsIterArr ?? new Array();
         this._numStarsRendered = 0;
-        this.fovMult = (120 / loadGD(UI_CAMERA_FOV)) ** 1.3
+        this.fovMult = (120 / this.worldManager.mainManager.cameraManager.camera3Fov) ** 1.3
         this.distPowerMult = this.astronomyAtlasComponent.gcvDistPowerMult();
 
         this.sectors.keys().forEach(

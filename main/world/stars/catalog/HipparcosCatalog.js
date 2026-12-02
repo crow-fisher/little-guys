@@ -1,5 +1,4 @@
 import { tempToColorForStar } from "../../../color/worldColor.js";
-import { DO_K_RENDERMODE } from "../../../debugOptions.js";
 import { Star } from "../model/Star.js";
 import { calculateStarTemperature } from "../starManagerUtil.js";
 import { CatalogHandlerBase } from "./CatalogHandlerBase.js";

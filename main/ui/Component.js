@@ -1,5 +1,4 @@
 import { Container } from "./Container.js";
-import { loadGD, UI_TOPBAR_AA, UI_TOPBAR_BLOCK } from "./UIData.js";
 import { Window } from "./Window.js";
 
 export class Component {

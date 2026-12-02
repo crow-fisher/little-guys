@@ -1,4 +1,3 @@
-import { loadGD, saveGD, UI_BOOLEAN } from "../UIData.js";
 import { TopBarElementBase } from "./TopBarElementBase.js";
 
 export class TopBarToggleFunc extends TopBarElementBase {
