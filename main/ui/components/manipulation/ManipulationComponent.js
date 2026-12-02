@@ -13,6 +13,7 @@ import { multiplyVectorByScalar } from "../../../util/vector.js";
 import { SliderGradientBackground } from "../../elements/SliderGradientBackground.js";
 import { clamp } from "../../../util/func.js";
 import { ConditionalContainer } from "../../ConditionalContainer.js"
+import { SoilHueSlider } from "../../elements/manipulation/SoilHueSlider.js";
 
 export class ManipulationComponent extends Component {
     constructor(uiManager, activeFunc) {
@@ -84,7 +85,9 @@ export class ManipulationComponent extends Component {
         this.liveCC.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
             () => this.gcoLive().materialConfig.type == 2, (v) => this.gcoLive().materialConfig.type = 2,
             "water", () => "#2a615a", () => "#bbd3d0"));
-
+        
+        this.liveCC.addElement(new SoilHueSlider(this.window, () => this.gcvSizeX(), () => this.ggvdH1()));
+        
         let rowVisibilityMask = new Container(0);
         this.liveCC.addElement(rowVisibilityMask);
         rowVisibilityMask.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), UI_CENTER,
