@@ -7,7 +7,7 @@ import { LiveSquare } from "./LiveSquare.js";
 export class WaterSquare extends LiveSquare {
     constructor(posX, posY, height = 1) {
         super(posX, posY);
-        this.PID = PID_WATER_LIVE_SQUARE;
+        this.pid = PID_WATER_LIVE_SQUARE;
         this.height = height;
         this.opacity = .2;
         this.lfr = .41;

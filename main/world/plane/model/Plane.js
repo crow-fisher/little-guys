@@ -51,7 +51,7 @@ export class Plane {
             return;
         }
         if (fromBox) {
-            fromBox.squares.delete(square.PID);
+            fromBox.squares.delete(square.pid);
             fromBox.lfrSquare -= square.lfr;
 
             if (square.posY < this.planeManager.cameraManager.windowHeightStart) {
@@ -59,8 +59,8 @@ export class Plane {
                 return;
             }
         }
-        if (toBox && toBox.squares.get(square.PID) == null) {
-            toBox.squares.set(square.PID, square);
+        if (toBox && toBox.squares.get(square.pid) == null) {
+            toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
         } else {
             square.destroy();
