@@ -87,6 +87,10 @@ export function addVec3MultFloor(v1, v2, m) {
   v1[2] = Math.floor(v1[2] + v2[2] * m);
 }
 
+export function addFFVec2Dest(f1, f2, v2, dest) {
+  dest[0] = (f1 + v2[0]);
+  dest[1] = (f2 + v2[1]);
+}
 export function addVec2Dest(v1, v2, dest) {
   dest[0] = (v1[0] + v2[0]);
   dest[1] = (v1[1] + v2[1]);

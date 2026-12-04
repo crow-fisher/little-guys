@@ -44,7 +44,6 @@ export class SoilSquare extends LiveSquare {
         super.update(box);
         this.percolateInnerMoisture(box);
         this.outflowWater(box);
-        this.cascadePhysics(box);
     }
     render(planeManager) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
@@ -202,30 +201,6 @@ export class SoilSquare extends LiveSquare {
     }
     getGravitationalPressure() {
         return -0.02 * 9.8 * this.posY;
-    }
-
-    cascadePhysics(box) {
-        if (!this.gravity) 
-            return;
-        if (this.force[1] <= 1) {
-            return;
-        }
-        if (getVec2LengthSquared(this.speed) != 0) {
-            return;
-        }
-
-        this.cascadeNeighbor(box, this.nbLeft);
-        this.cascadeNeighbor(box, this.nbRight);
-
-    }
-
-    cascadeNeighbor(box, nb) {
-        if (nb.squares.get(this.pid) == null) {
-            box.plane.move(this, box, nb);
-            this.posX = nb.posX + (this.posX % 1);
-            this.posY = nb.posY + (this.posY % 1);
-            this.text = this.posY;
-        }
     }
 
 }   
