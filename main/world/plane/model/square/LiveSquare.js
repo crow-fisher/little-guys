@@ -1,6 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { addFFVec2Dest, addVec2Dest, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
+import { addFFVec2Dest, addVec2Dest, copyVecValue, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
@@ -8,15 +8,9 @@ export class LiveSquare extends Square {
     constructor(posX, posY) {
         super(posX, posY);
         this.gravity = true;
-        this.grounded = false;
         this.height = 1;
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
-        this.speed = [0, 0];
-        this.speedTick = [0, 0];
-        this.speedEnd = [0, 0];
-        this.speedNorm = [0, 0];
-        this.force = [0, 0];
     }
     update(box) {
         super.update(box);
@@ -32,7 +26,7 @@ export class LiveSquare extends Square {
     processNeighbors(box) {
         if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)
             return;
-        
+
         this.nbLeft = box.nbLeft(true)
         this.nbRight = box.nbRight(true)
         this.nbBot = box.nbBot(true)
@@ -43,13 +37,13 @@ export class LiveSquare extends Square {
         this.nbRightW = this.nbRight?.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbBotW = this.nbBot?.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbTopW = this.nbTop?.squares.get(PID_WATER_LIVE_SQUARE);
-        
+
         this.nbCentS = box.squares.get(PID_SOIL_LIVE_SQUARE);
         this.nbLeftS = this.nbLeft?.squares.get(PID_SOIL_LIVE_SQUARE);
         this.nbRightS = this.nbRight?.squares.get(PID_SOIL_LIVE_SQUARE);
         this.nbBotS = this.nbBot?.squares.get(PID_SOIL_LIVE_SQUARE);
         this.nbTopS = this.nbTop?.squares.get(PID_SOIL_LIVE_SQUARE);
-        
+
         this.lnt = box.plane.planeManager.mainManager.timeManager.curDate;
     }
     processMaterialColor() {
@@ -62,5 +56,34 @@ export class LiveSquare extends Square {
         if (!this.gravity) {
             return;
         }
+        this.speed = this.speed ?? [0, 0]
+        this.grounded = this.grounded ?? [0, 0];
+        this.speedTick = this.speedTick ?? [0, 0]
+        this.speedEnd = this.speedEnd ?? [0, 0]
+        this.speedNorm = this.speedNorm ?? [0, 0]
+        this.force = this.force ?? [0, 0]
+
+        if (this.nbBotS) {
+            if (!this.nbBotS.gravity) {
+                this.speed[1] = 0;
+                this.grounded[1] |= 2;
+                this.posY = Math.ceil(this.posY);
+            } else if (this.nbBotS.grounded[1] & 2) {
+                this.speed[1] = 0;
+                this.grounded[1] |= 2;
+                this.posY = Math.ceil(this.posY);
+            } else {
+                this.grounded[1] = this.grounded[1] & (~2);
+                this.speed[1] += .001;
+            }
+        }
+        multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
+        addFFVec2Dest(this.posX, this.posY, this.speedTick, this.speedEnd);
+        this.next = box.plane.getBox(...this.speedEnd, true)
+        this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
+        this.posX = this.speedEnd[0];
+        this.posY = this.speedEnd[1];
+        box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
+
     }
 }

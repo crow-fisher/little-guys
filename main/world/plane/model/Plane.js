@@ -41,27 +41,22 @@ export class Plane {
     }
 
     add(square, toBox) {
-        this.move(square, null, toBox);
+        toBox.squares.set(square.pid, square);
+        toBox.lfrSquare += square.lfr;
     }
     delete(square, fromBox) {
-        this.move(square, fromBox, null);
+        fromBox.squares.delete(square.pid);
+        fromBox.lfrSquare -= square.lfr;
     }
     move(square, fromBox, toBox) {
-        if (!square) {
+        if (!square || fromBox == toBox) {
             return;
         }
-        if (fromBox) {
-            fromBox.squares.delete(square.pid);
-            fromBox.lfrSquare -= square.lfr;
-
-            if (square.posY < this.planeManager.cameraManager.windowHeightStart) {
-                square.destroy();
-                return;
-            }
+        if (fromBox && !toBox.squares.get(square.pid)) {
+            this.delete(square, fromBox);
         }
         if (toBox && toBox.squares.get(square.pid) == null) {
-            toBox.squares.set(square.pid, square);
-            toBox.lfrSquare += square.lfr;
+            this.add(square, toBox);
         } else {
             square.destroy();
         }
