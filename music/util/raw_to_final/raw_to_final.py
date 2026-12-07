@@ -31,7 +31,7 @@ for i in range(min(300, numPages)):
                     -271
                 ))
 
-    nb = page.mediabox.top * 0.07 - (i % 2) * 15 - 15
+    nb = page.mediabox.top * 0.07 - (i % 2) * 11 - 15
     page.mediabox.lower_left = (
         page.mediabox.left,
         nb

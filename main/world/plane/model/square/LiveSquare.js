@@ -59,8 +59,9 @@ export class LiveSquare extends Square {
         this.speed = this.speed ?? [0, 0]
         this.grounded = this.grounded ?? [0, 0];
         this.speedTick = this.speedTick ?? [0, 0]
+        this.speedTickNorm = this.speedTickNorm ?? [0, 0]
         this.speedEnd = this.speedEnd ?? [0, 0]
-        this.speedNorm = this.speedNorm ?? [0, 0]
+        this.speedEndNorm = this.speedEndNorm ?? [0, 0]
         this.force = this.force ?? [0, 0]
 
         if (this.nbBotS) {
@@ -78,11 +79,24 @@ export class LiveSquare extends Square {
             }
         }
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
+        normalizeVec2Dest(this.speedTick, this.speedTickNorm);
         addFFVec2Dest(this.posX, this.posY, this.speedTick, this.speedEnd);
-        this.next = box.plane.getBox(...this.speedEnd, true)
+        addFFVec2Dest(this.posX, this.posY, this.speedTickNorm, this.speedEndNorm);
+        
+        this.next = box.plane.getBox(...this.speedEnd, true);
         this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
-        this.posX = this.speedEnd[0];
-        this.posY = this.speedEnd[1];
+
+        this.nextNorm = box.plane.getBox(...this.speedEndNorm, true);
+        this.nextSqNorm = this.nextNorm.squares.get(PID_SOIL_LIVE_SQUARE);
+        
+        if (this.next == box) {
+            this.posX = this.speedEnd[0];
+            this.posY = this.speedEnd[1];
+        }
+
+
+
+
         box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
 
     }
