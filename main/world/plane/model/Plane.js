@@ -41,12 +41,16 @@ export class Plane {
     }
 
     add(square, toBox) {
-        toBox.squares.set(square.pid, square);
-        toBox.lfrSquare += square.lfr;
+        if (toBox.squares.get(square.pid) == null) {
+            toBox.squares.set(square.pid, square);
+            toBox.lfrSquare += square.lfr;
+        }
     }
     delete(square, fromBox) {
-        fromBox.squares.delete(square.pid);
-        fromBox.lfrSquare -= square.lfr;
+        if (fromBox.squares.get(square.pid)) {
+            fromBox.squares.delete(square.pid);
+            fromBox.lfrSquare -= square.lfr;
+        }
     }
     move(square, fromBox, toBox) {
         if (!square || fromBox == toBox) {

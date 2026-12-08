@@ -1,5 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
+import { clamp } from "../../../../util/func.js";
 import { addFFVec2Dest, addVec2Dest, copyVecValue, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
@@ -68,36 +69,49 @@ export class LiveSquare extends Square {
             if (!this.nbBotS.gravity) {
                 this.speed[1] = 0;
                 this.grounded[1] |= 2;
-                this.posY = Math.ceil(this.posY);
             } else if (this.nbBotS.grounded[1] & 2) {
                 this.speed[1] = 0;
                 this.grounded[1] |= 2;
                 this.posY = Math.ceil(this.posY);
-            } else {
-                this.grounded[1] = this.grounded[1] & (~2);
-                this.speed[1] += .001;
             }
+        } else {
+            this.grounded[1] = this.grounded[1] & (~2);
+            this.speed[1] += .0001;
         }
+
+        if (this.grounded[1]) {
+            return;
+        }
+
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
         normalizeVec2Dest(this.speedTick, this.speedTickNorm);
         addFFVec2Dest(this.posX, this.posY, this.speedTick, this.speedEnd);
         addFFVec2Dest(this.posX, this.posY, this.speedTickNorm, this.speedEndNorm);
-        
+
         this.next = box.plane.getBox(...this.speedEnd, true);
         this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
 
         this.nextNorm = box.plane.getBox(...this.speedEndNorm, true);
         this.nextSqNorm = this.nextNorm.squares.get(PID_SOIL_LIVE_SQUARE);
-        
-        if (this.next == box) {
-            this.posX = this.speedEnd[0];
-            this.posY = this.speedEnd[1];
+
+        if (this.nextNorm != box && this.nextNorm != this.next && this.nextSqNorm) {
+            this.speed[1] = 0;
+            return;
         }
 
+        if (this.nextSq == this) {
+            this.posX = this.speedEnd[0];
+            this.posY = this.speedEnd[1];
+        } else if (this.nextSq == null) {
+            this.posX = this.speedEnd[0];
+            this.posY = this.speedEnd[1];
+            box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
+        } else {
+            this.speed = [0, 0];
+            return;
+        }
+        this.text = this.posY.toFixed(1)
 
-
-
-        box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
-
+        // this.posY = clamp(this.posY, (this.nbBotS?.posY ?? -(10 ** 8), (this.nbTopS?.posY ?? (10 ** 8))))
     }
 }
