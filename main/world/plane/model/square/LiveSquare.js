@@ -1,7 +1,7 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
 import { clamp } from "../../../../util/func.js";
-import { addFFVec2Dest, addVec2Dest, copyVecValue, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
+import { addFFVec2Dest, addVec2Dest, copyVecValue, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
@@ -54,7 +54,7 @@ export class LiveSquare extends Square {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
     movementPhysics(box) {
-        if (!this.gravity) {
+        if (!this.gravity || box.plane.planeManager.mainManager.inputManager.mouseManager.isButtonPressed(0)) {
             return;
         }
         this.speed = this.speed ?? [0, 0]
@@ -65,23 +65,8 @@ export class LiveSquare extends Square {
         this.speedEndNorm = this.speedEndNorm ?? [0, 0]
         this.force = this.force ?? [0, 0]
 
-        if (this.nbBotS) {
-            if (!this.nbBotS.gravity) {
-                this.speed[1] = 0;
-                this.grounded[1] |= 2;
-            } else if (this.nbBotS.grounded[1] & 2) {
-                this.speed[1] = 0;
-                this.grounded[1] |= 2;
-                this.posY = Math.ceil(this.posY);
-            }
-        } else {
-            this.grounded[1] = this.grounded[1] & (~2);
-            this.speed[1] += .0001;
-        }
-
-        if (this.grounded[1]) {
-            return;
-        }
+        this.speed[1] += .0001;
+        this.speed[0] += Math.sin(Date.now() / 100) * .0003;
 
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
         normalizeVec2Dest(this.speedTick, this.speedTickNorm);
@@ -94,11 +79,10 @@ export class LiveSquare extends Square {
         this.nextNorm = box.plane.getBox(...this.speedEndNorm, true);
         this.nextSqNorm = this.nextNorm.squares.get(PID_SOIL_LIVE_SQUARE);
 
-        if (this.nextNorm != box && this.nextNorm != this.next && this.nextSqNorm) {
-            this.speed[1] = 0;
+        if (getVec2LengthSquared(this.speedTick) > 1 && this.nextNorm != box && this.nextNorm != this.next && this.nextSqNorm) {
+            this.speed = [0, 0];
             return;
         }
-
         if (this.nextSq == this) {
             this.posX = this.speedEnd[0];
             this.posY = this.speedEnd[1];
@@ -108,9 +92,7 @@ export class LiveSquare extends Square {
             box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
         } else {
             this.speed = [0, 0];
-            return;
         }
-        this.text = this.posY.toFixed(1)
 
         // this.posY = clamp(this.posY, (this.nbBotS?.posY ?? -(10 ** 8), (this.nbTopS?.posY ?? (10 ** 8))))
     }

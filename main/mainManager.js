@@ -59,7 +59,7 @@ export class MainManager {
 
     frame() {
         this.update();
-        this.render();
+        this.render(); 
     }
 
     update() {

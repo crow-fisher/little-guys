@@ -10,7 +10,7 @@ export class Plane {
         this.lightEmitters = [];
         this.bid = 0;
         this.gid = 0;
-        this.tickBoxes = [];
+        this.tickBoxes = new Set();
         this.dirtyBoxes = new Set();
 
         this.initPlaneLightEmitters();
@@ -44,6 +44,7 @@ export class Plane {
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
+            this.tickBoxes.add(toBox);
         }
     }
     delete(square, fromBox) {
@@ -75,6 +76,7 @@ export class Plane {
             this._b = new Box(this, this.bid++, px, py);
             this.boxes.get(px).set(py, this._b);
             this.dirtyBoxes.add(this._b);
+            this.tickBoxes.add(this._b);
         } else {
             this._b = this.boxes.get(px).get(py);
         }
@@ -103,14 +105,14 @@ export class Plane {
     }
 
     updateTickBoxes() {
-        this.tickBoxes.length = 0;
+        this.tickBoxes.clear();
         for (let i = this.wws(); i <= this.wwe(); i++) {
             if (this.boxes.get(i) == null)
                 continue;
             for (let j = this.whe(); j >= this.whs(); j--) {
                 let b = this.getBox(i, j, true);
                 if (b && b.squares.size > 0) {
-                    this.tickBoxes.push(b);
+                    this.tickBoxes.add(b);
                 }
             }
         }
