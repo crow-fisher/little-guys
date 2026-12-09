@@ -44,7 +44,6 @@ export class Plane {
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
-            this.tickBoxes.add(toBox);
         }
     }
     delete(square, fromBox) {
@@ -72,12 +71,10 @@ export class Plane {
         py = Math.ceil(py);
 
         this.boxes.set(px, this.boxes.get(px) ?? new Map());
-        if (create && this.boxes.get(px).get(py) == null) {
+        if ((this._b = this.boxes.get(px).get(py)) == null && create) {
             this._b = new Box(this, this.bid++, px, py);
             this.boxes.get(px).set(py, this._b);
             this.dirtyBoxes.add(this._b);
-        } else {
-            this._b = this.boxes.get(px).get(py);
         }
         return this._b
     }
@@ -110,7 +107,7 @@ export class Plane {
                 continue;
             for (let j = this.whe(); j >= this.whs(); j--) {
                 let b = this.getBox(i, j, true);
-                if (b && b.squares.size > 0) {
+                if (b.squares.size > 0) {
                     this.tickBoxes.add(b);
                 }
             }

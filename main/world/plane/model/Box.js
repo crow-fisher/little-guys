@@ -60,7 +60,7 @@ export class Box {
         switch (pid) {
             case PID_SQUARE:
                 return new Square(posX, posY);
-            case PID_LIVE_SQUARE: // todo: fix 
+            case PID_SOIL_LIVE_SQUARE: // todo: fix 
                 return new SoilSquare(posX, posY, param);
             case PID_WATER_LIVE_SQUARE:
                 return new WaterSquare(posX, posY, param);
