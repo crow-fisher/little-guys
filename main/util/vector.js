@@ -91,6 +91,10 @@ export function addFFVec2Dest(f1, f2, v2, dest) {
   dest[0] = (f1 + v2[0]);
   dest[1] = (f2 + v2[1]);
 }
+export function addFFVec2DestMult(f1, f2, v2, dest, m=1) {
+  dest[0] = (f1 + v2[0] * m);
+  dest[1] = (f2 + v2[1] * m);
+}
 export function addVec2Dest(v1, v2, dest) {
   dest[0] = (v1[0] + v2[0]);
   dest[1] = (v1[1] + v2[1]);
