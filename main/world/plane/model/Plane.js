@@ -76,7 +76,6 @@ export class Plane {
             this._b = new Box(this, this.bid++, px, py);
             this.boxes.get(px).set(py, this._b);
             this.dirtyBoxes.add(this._b);
-            this.tickBoxes.add(this._b);
         } else {
             this._b = this.boxes.get(px).get(py);
         }

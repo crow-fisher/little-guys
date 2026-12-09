@@ -80,12 +80,14 @@ export class LiveSquare extends Square {
                 this.posY = this.speedEnd[1];
             } else {
                 this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
-                if (!this.nextSq) {
-                    box.plane.move(this, box, this.next);
-                    box = this.next;
-                    this.posX = this.speedEnd[0];
-                    this.posY = this.speedEnd[1];
+                if (this.nextSq) {
+                    this.speedEnd[1] = Math.min(this.speedEnd[1], this.nextSq.posY - 1);
+                    this.next = box.plane.getBox(...this.speedEnd, true);
                 }
+                box.plane.move(this, box, this.next);
+                box = this.next;
+                this.posX = this.speedEnd[0];
+                this.posY = this.speedEnd[1];
             }
         }
 
