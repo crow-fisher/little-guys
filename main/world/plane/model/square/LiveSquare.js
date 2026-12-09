@@ -16,13 +16,14 @@ export class LiveSquare extends Square {
     update(box) {
         super.update(box);
         this.processNeighbors(box);
-        this.processRenderColor(box);
         this.movementPhysics(box);
 
     }
-    render(planeManager) {
-        if (planeManager.mcc.live.visibilityMask & 1 == 1)
+    render(planeManager, box) {
+        if (planeManager.mcc.live.visibilityMask & 1 == 1) {
+            this.processRenderColor(box);
             super.render(planeManager);
+        }
     }
     processNeighbors(box) {
         if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)

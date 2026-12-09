@@ -22,10 +22,8 @@ export class Box {
         this.airPressure = 1;
     }
     update() {
-        this._ltt = this.plane.planeManager.mainManager.timeManager.curDate;
-        this.lightingHash = this.plane.lightingHash;
-        this.squares.values().forEach((sq) => sq?.update(this));
         this.lightSource?.update(this.plane, this);
+        this.squares.values().forEach((sq) => sq?.update(this));
 
         this.dirty = (this.lfrSquare != this.plfrSquare);
         this.plfrSquare = this.lfrSquare;
@@ -38,11 +36,11 @@ export class Box {
     }
 
     render(planeManager) {
-        this.squares.get(PID_SQUARE)?.render(planeManager);
-        this.squares.get(PID_STATIC_SQUARE)?.render(planeManager);
-        this.squares.get(PID_LIVE_SQUARE)?.render(planeManager);
-        this.squares.get(PID_SOIL_LIVE_SQUARE)?.render(planeManager);
-        this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager);
+        this.squares.get(PID_SQUARE)?.render(planeManager, this);
+        this.squares.get(PID_STATIC_SQUARE)?.render(planeManager, this);
+        this.squares.get(PID_LIVE_SQUARE)?.render(planeManager, this);
+        this.squares.get(PID_SOIL_LIVE_SQUARE)?.render(planeManager, this);
+        this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager, this);
         this.lightSource?.render(planeManager, this);
 
         // this.renderBox(planeManager);

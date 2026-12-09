@@ -45,9 +45,9 @@ export class SoilSquare extends LiveSquare {
         this.percolateInnerMoisture(box);
         this.outflowWater(box);
     }
-    render(planeManager) {
+    render(planeManager, box) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1)
-            super.render(planeManager);
+            super.render(planeManager, box);
     }
 
     setMaterialConfig(materialConfig) {
