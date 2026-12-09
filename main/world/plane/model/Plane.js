@@ -44,26 +44,23 @@ export class Plane {
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
+            this.tickBoxes.add(toBox);
+            this.dirtyBoxes.add(toBox);
+            return true;
         }
     }
     delete(square, fromBox) {
         if (fromBox.squares.get(square.pid)) {
             fromBox.squares.delete(square.pid);
             fromBox.lfrSquare -= square.lfr;
+            return true;
         }
     }
     move(square, fromBox, toBox) {
-        if (!square || fromBox == toBox) {
+        if (fromBox == toBox) {
             return;
         }
-        if (fromBox && !toBox.squares.get(square.pid)) {
-            this.delete(square, fromBox);
-        }
-        if (toBox && toBox.squares.get(square.pid) == null) {
-            this.add(square, toBox);
-        } else {
-            square.destroy();
-        }
+        return this.add(square, toBox) && this.delete(square, fromBox);
     }
 
     getBox(px, py, create = false) {

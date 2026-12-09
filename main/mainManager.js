@@ -53,8 +53,9 @@ export class MainManager {
 
     frameRuntime() {
         this.frame();
-        requestAnimationFrame(() => this.frameRuntime());
-        // setTimeout(() => this.frameRuntime(), 0);
+        
+        // requestAnimationFrame(() => this.frameRuntime());
+        setTimeout(() => this.frameRuntime(), 50);
     }
 
     frame() {

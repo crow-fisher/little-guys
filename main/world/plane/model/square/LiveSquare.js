@@ -90,25 +90,5 @@ export class LiveSquare extends Square {
                 this.posY = this.speedEnd[1];
             }
         }
-
-        // this.nextNorm = box.plane.getBox(...this.speedEndNorm, true);
-        // this.nextSqNorm = this.nextNorm.squares.get(PID_SOIL_LIVE_SQUARE);
-
-        // if (getVec2LengthSquared(this.speedTick) > 1 && this.nextNorm != box && this.nextNorm != this.next && this.nextSqNorm) {
-        //     this.speed = [0, 0];
-        //     return;
-        // }
-        // if (this.nextSq == this) {
-        //     this.posX = this.speedEnd[0];
-        //     this.posY = this.speedEnd[1];
-        // } else if (this.nextSq == null) {
-        //     this.posX = this.speedEnd[0];
-        //     this.posY = this.speedEnd[1];
-        //     box.plane.move(this, box, this.next, PID_SOIL_LIVE_SQUARE)
-        // } else {
-        //     this.speed = [0, 0];
-        // }
-
-        // this.posY = clamp(this.posY, (this.nbBotS?.posY ?? -(10 ** 8), (this.nbTopS?.posY ?? (10 ** 8))))
     }
 }

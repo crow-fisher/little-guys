@@ -30,8 +30,13 @@ export class Box {
         this.dirty = (this.lfrSquare != this.plfrSquare);
         this.plfrSquare = this.lfrSquare;
         return this.dirty;
-
     }
+
+    renderBox(planeManager) {
+        planeManager.canvasManager.context.fillStyle = "rgba(255, 0, 0, .1)"
+        planeManager.canvasManager.renderSquare2D(this.posX, this.posY, 1, 1);
+    }
+
     render(planeManager) {
         this.squares.get(PID_SQUARE)?.render(planeManager);
         this.squares.get(PID_STATIC_SQUARE)?.render(planeManager);
@@ -39,6 +44,9 @@ export class Box {
         this.squares.get(PID_SOIL_LIVE_SQUARE)?.render(planeManager);
         this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager);
         this.lightSource?.render(planeManager, this);
+
+        // this.renderBox(planeManager);
+
     }
     nbLeft(create = false) {
         return this.plane.getBox(this.posX - 1, this.posY, create)
@@ -49,7 +57,7 @@ export class Box {
     nbBot(create = false) {
         return this.plane.getBox(this.posX, this.posY + 1, create)
     }
-    nbTop(create=false) {
+    nbTop(create = false) {
         return this.plane.getBox(this.posX, this.posY - 1, create)
     }
     addSquare(pid, posX, posY, param) {
