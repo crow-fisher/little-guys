@@ -6,39 +6,6 @@ export const UI_BIGDOTHOLLOW = "•";
 
 export const MOUSEEVENT_UNHIDE = "MOSUEEVENT_UNHIDE";
 
-function getObjectArrFromMap(baseMap, posX, posY, create = false) {
-    if (!(baseMap.has(posX))) {
-        if (!create)
-            return new Array();
-        baseMap.set(posX, new Map());
-    }
-    if (!(baseMap.get(posX).has(posY))) {
-        if (!create)
-            return new Array();
-        baseMap.get(posX).set(posY, new Array());
-    }
-    return baseMap.get(posX).get(posY);
-}
-
-export function getFirstLevelObjectMapFromMap(baseMap, posX) {
-    if (!(baseMap.has(posX))) {
-        baseMap.set(posX, new Map());
-    }
-    return baseMap.get(posX)
-}
-
-function removeItemAll(arr, value) {
-    let i = 0;
-    while (i < arr.length) {
-        if (arr[i] === value) {
-            arr.splice(i, 1);
-        } else {
-            ++i;
-        }
-    }
-    return arr;
-}
-
 function hexToRgb(hex) {
     let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]*)$/i.exec(hex);
     return result ? {
@@ -323,7 +290,7 @@ export function downloadFile(filename, text) {
 }
 
 export {
-    getObjectArrFromMap, removeItemAll, hexToRgb, rgbToHex, rgbToRgba,
+    hexToRgb, rgbToHex, rgbToRgba,
     randNumber, randRange, loadImage, getZPercent,
     processColorStdev, processColorStdevMulticolor, processColorLerp,
     processColorLerpBicolor, getDist, dec2bin
