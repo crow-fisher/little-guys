@@ -81,12 +81,12 @@ export class CameraManager extends RuntimeComponent {
         this.windowWidthEnd = this.camera2ViewportCenter[0] + (this.windowWidth / 2);
         this.windowHeightEnd = this.camera2ViewportCenter[1] + (this.windowHeight / 2);
 
-        this.windowWidth = Math.ceil(this.windowWidth);
-        this.windowHeight = Math.ceil(this.windowHeight);
-        this.windowWidthStart = Math.ceil(this.windowWidthStart);
-        this.windowHeightStart = Math.ceil(this.windowHeightStart);
-        this.windowWidthEnd = Math.ceil(this.windowWidthEnd);
-        this.windowHeightEnd = Math.ceil(this.windowHeightEnd);
+        this.windowWidth = Math.round(this.windowWidth);
+        this.windowHeight = Math.round(this.windowHeight);
+        this.windowWidthStart = Math.round(this.windowWidthStart);
+        this.windowHeightStart = Math.round(this.windowHeightStart);
+        this.windowWidthEnd = Math.round(this.windowWidthEnd);
+        this.windowHeightEnd = Math.round(this.windowHeightEnd);
     }
 
     cartesianToScreenInplace(cartesian, camera, screen) {
