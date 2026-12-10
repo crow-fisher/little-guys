@@ -15,6 +15,4 @@ export class ColorActiveColor extends WindowElement {
         this.window.getContext().fillStyle = rgbToRgba(...this.colorConfig.rgbaArr);
         this.window.getContext().fillRect(startX, startY, this.sizeXFunc(), this.sizeYFunc());
     }
-
-    
 }

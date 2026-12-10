@@ -44,8 +44,10 @@ export class Plane {
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
-            this.tickBoxes.add(toBox);
-            this.dirtyBoxes.add(toBox);
+            if (this.isBoxOnScreen(toBox)) {
+                this.tickBoxes.add(toBox);
+                this.dirtyBoxes.add(toBox);
+            }
             return true;
         }
     }
@@ -71,7 +73,9 @@ export class Plane {
         if ((this._b = this.boxes.get(px).get(py)) == null && create) {
             this._b = new Box(this, this.bid++, px, py);
             this.boxes.get(px).set(py, this._b);
-            this.dirtyBoxes.add(this._b);
+            if (this.isBoxOnScreen(this._b)) {
+                this.dirtyBoxes.add(this._b);
+            }
         }
         return this._b
     }
@@ -95,6 +99,10 @@ export class Plane {
     }
     whe() {
         return this.planeManager.cameraManager.windowHeightEnd;
+    }
+    isBoxOnScreen(box) {
+        return box.posX >= this.wws() && box.posX <= this.wwe() &&
+            box.posY >= this.whs() && box.posY <= this.whe();
     }
 
     updateTickBoxes() {
