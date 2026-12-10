@@ -12,6 +12,7 @@ export class LiveSquare extends Square {
         this.height = 1;
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
+        this.speed = [0, 0];
     }
     update(box) {
         super.update(box);
@@ -58,7 +59,6 @@ export class LiveSquare extends Square {
         if (!this.gravity || box.plane.planeManager.mainManager.inputManager.mouseManager.isButtonPressed(0)) {
             return;
         }
-        this.speed = this.speed ?? [0, 0]
         this.grounded = this.grounded ?? [0, 0];
 
         this.speedTick = this.speedTick ?? [0, 0]
@@ -67,7 +67,7 @@ export class LiveSquare extends Square {
         this.speedEnd = this.speedEnd ?? [0, 0]
         this.speedEndNorm = this.speedEndNorm ?? [0, 0]
 
-        this.speed[1] += 1 / 9806.65;
+        this.speed[1] += 4.92125984 / 9806.65;
 
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
         this.speedTickLen = getVec2Length(this.speedTick);
@@ -83,6 +83,7 @@ export class LiveSquare extends Square {
                 this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
                 if (this.nextSq) {
                     this.speedEnd[1] = Math.min(this.speedEnd[1], this.nextSq.posY - 1);
+                    this.speed[1] = Math.min(this.speed[1], this.nextSq.speed[1])
                     this.next = box.plane.getBox(...this.speedEnd, true);
                 }
                 box.plane.move(this, box, this.next);

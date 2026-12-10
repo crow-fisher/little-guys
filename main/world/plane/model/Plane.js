@@ -41,13 +41,15 @@ export class Plane {
     }
 
     add(square, toBox) {
+        if (!this.isBoxOnScreen(toBox)) {
+            square.destroy();
+            return true;
+        }
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
-            if (this.isBoxOnScreen(toBox)) {
-                this.tickBoxes.add(toBox);
-                this.dirtyBoxes.add(toBox);
-            }
+            this.tickBoxes.add(toBox);
+            this.dirtyBoxes.add(toBox);
             return true;
         }
     }
