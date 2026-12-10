@@ -13,6 +13,10 @@ export class LiveSquare extends Square {
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
         this.speed = [0, 0];
+        this.speedTick = [0, 0]
+        this.speedTickNorm = [0, 0]
+        this.movementEnd = [0, 0]
+        this.movementEndNorm = [0, 0]
     }
     update(box) {
         super.update(box);
@@ -56,40 +60,37 @@ export class LiveSquare extends Square {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColorRgb, box.lighting, this.renderColorRgb), this.opacity);
     }
     movementPhysics(box) {
+        this.text = this.posY.toFixed(1);
         if (!this.gravity || box.plane.planeManager.mainManager.inputManager.mouseManager.isButtonPressed(0)) {
             return;
         }
-        this.grounded = this.grounded ?? [0, 0];
-
-        this.speedTick = this.speedTick ?? [0, 0]
-        this.speedTickNorm = this.speedTickNorm ?? [0, 0]
-
-        this.speedEnd = this.speedEnd ?? [0, 0]
-        this.speedEndNorm = this.speedEndNorm ?? [0, 0]
 
         this.speed[1] += 4.92125984 / 9806.65;
-
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
         this.speedTickLen = getVec2Length(this.speedTick);
         multiplyVectorByScalarDest(this.speedTick, 1 / this.speedTickLen, this.speedTickNorm);
 
         for (let i = 0; i < this.speedTickLen; i++) {
-            addFFVec2DestMult(this.posX, this.posY, this.speedTickNorm, this.speedEnd, ((i + 1) > this.speedTickLen ? (this.speedTickLen % 1) : 1));
-            this.next = box.plane.getBox(...this.speedEnd, true);
+            addFFVec2DestMult(this.posX, this.posY, this.speedTickNorm, this.movementEnd, ((i + 1) > this.speedTickLen ? (this.speedTickLen % 1) : 1));
+            this.next = box.plane.getBox(...this.movementEnd, true);
             if (this.next == box) {
-                this.posX = this.speedEnd[0];
-                this.posY = this.speedEnd[1];
+                this.posX = this.movementEnd[0];
+                this.posY = this.movementEnd[1];
             } else {
                 this.nextSq = this.next.squares.get(PID_SOIL_LIVE_SQUARE);
+                this._f0 = this.speedTickNorm[0] > 0 ? Math.min : Math.max;
+                this._d0 = this.speedTickNorm[0] > 0 ? -1 : 1
                 if (this.nextSq) {
-                    this.speedEnd[1] = Math.min(this.speedEnd[1], this.nextSq.posY - 1);
-                    this.speed[1] = Math.min(this.speed[1], this.nextSq.speed[1])
-                    this.next = box.plane.getBox(...this.speedEnd, true);
+                    this.movementEnd[1] = Math.min(this.movementEnd[1], this.nextSq.posY);
+                    this.speed[1] = Math.max(this.speed[1], this.nextSq.speed[1]);
+                    this.next = box.plane.getBox(...this.movementEnd, true);
+                } else {
+                    box.plane.move(this, box, this.next);
+                    box = this.next;
+                    this.posX = this.movementEnd[0];
+                    this.posY = this.movementEnd[1];
                 }
-                box.plane.move(this, box, this.next);
-                box = this.next;
-                this.posX = this.speedEnd[0];
-                this.posY = this.speedEnd[1];
+
             }
         }
     }
