@@ -1,5 +1,6 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
+import { randRange } from "../../../../common.js";
 import { clamp } from "../../../../util/func.js";
 import { addFFVec2Dest, addFFVec2DestMult, addVec2Dest, copyVecValue, getVec2Length, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
@@ -61,11 +62,12 @@ export class LiveSquare extends Square {
     }
     movementPhysics(box) {
         this.text = this.posY.toFixed(1);
-        if (!this.gravity || box.plane.planeManager.mainManager.inputManager.mouseManager.isButtonPressed(0)) {
+        if (!this.gravity) {
             return;
         }
 
         this.speed[1] += 4.92125984 / 9806.65;
+        this.speed[0] += 7 / 9806.65;
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
         this.speedTickLen = getVec2Length(this.speedTick);
         multiplyVectorByScalarDest(this.speedTick, 1 / this.speedTickLen, this.speedTickNorm);
@@ -83,7 +85,8 @@ export class LiveSquare extends Square {
                 if (this.nextSq) {
                     this.movementEnd[1] = Math.min(this.movementEnd[1], this.nextSq.posY);
                     this.speed[1] = Math.max(this.speed[1], this.nextSq.speed[1]);
-                    this.next = box.plane.getBox(...this.movementEnd, true);
+                    this.movementEnd[0] = Math.min(this.movementEnd[0], this.nextSq.posX);
+                    this.speed[0] = Math.max(this.speed[0], this.nextSq.speed[0]);
                 } else {
                     box.plane.move(this, box, this.next);
                     box = this.next;
