@@ -69,7 +69,7 @@ export class LiveSquare extends Square {
         }
 
         this.speed[1] += 4.92125984 / 9806.65;
-        // this.speed[0] += 7 / 9806.65;
+        this.speed[0] += .5 / 9806.65;
 
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
 
@@ -89,11 +89,24 @@ export class LiveSquare extends Square {
             this.nb1 = (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
         }
 
+        if (this.nb0) {
+            if (this.speedSide[0] == 1) {
+                this.speedTick[0] = Math.min(this.speedTick[0], (this.nb0.posX - this.posX) - 1);
+                if ((this.nb0.posX - (this.posX + this.speedTick[0])) == 1) {
+                    this.speed[0] = this.nb0.speed[0];
+                }
+            }
+        }
+
         if (this.nb1) {
             if (this.speedSide[1] == 1) {
                 this.speedTick[1] = Math.min(this.speedTick[1], (this.nb1.posY - this.posY) - 1);
+                if ((this.nb1.posY - (this.posY + this.speedTick[1])) == 1) {
+                    this.speed[1] = this.nb1.speed[1];
+                }
             }
         }
+
 
         addFFVec2Dest(this.posX, this.posY, this.speedTick, this.movementEnd);
         this.next = box.plane.getBox(...this.movementEnd, true);
