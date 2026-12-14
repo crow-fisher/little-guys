@@ -109,7 +109,7 @@ export class PlaneManager extends RuntimeComponent {
             box.squares.set(PID_STATIC_SQUARE, box.squares.get(PID_STATIC_SQUARE) ?? new StaticSquare(this._sxc, this._syc, this._sbColorNewSquare));
 
         if (box.squares.get(PID_STATIC_SQUARE) && this.mouseManager.isButtonPressed(2)) {
-            box.squares.get(PID_STATIC_SQUARE).renderColor[3] -= processRangeToOne(this.mcc.brush.brushStrength * 1);
+            box.squares.get(PID_STATIC_SQUARE).materialColor[3] -= processRangeToOne(this.mcc.brush.brushStrength * 1);
             if (this.mcc.brush.brushStrength > 80 || box.squares.get(PID_STATIC_SQUARE).renderColor[3] < 0) {
                 box.squares.delete(PID_STATIC_SQUARE);
                 return;
@@ -117,8 +117,8 @@ export class PlaneManager extends RuntimeComponent {
         }
         if (this.mcc.static.replaceMode == 0 && this.mouseManager.isButtonPressed(0)) {
             let fv = clamp(processRangeToOne(this.mcc.brush.brushStrength * 1));
-            multiplyVectorByScalar(box.squares.get(PID_STATIC_SQUARE).renderColor, (1 - fv), 4);
-            addVec4Mult(box.squares.get(PID_STATIC_SQUARE).renderColor, this._sbColor, fv);
+            multiplyVectorByScalar(box.squares.get(PID_STATIC_SQUARE).materialColor, (1 - fv), 4);
+            addVec4Mult(box.squares.get(PID_STATIC_SQUARE).materialColor, this._sbColor, fv);
 
         }
         box.squares.get(PID_STATIC_SQUARE)?.updateColor();

@@ -6,19 +6,15 @@ export class StaticSquare extends Square {
     constructor(posX, posY, color) {
         super(posX, posY);
         this.pid = PID_STATIC_SQUARE;
-        this.renderColor = structuredClone(color);
-        this.renderColorRgba = rgbToRgba(...color);
+        this.materialColor = structuredClone(color);
+        this.renderColor = rgbToRgba(...this.materialColor);
     }
 
     update(box, plane) {
     }
 
     updateColor() {
-        this.renderColorRgba = rgbToRgba(...this.renderColor);
+        this.renderColor = rgbToRgba(...this.materialColor);
     }
     
-    render(planeManager) {
-        planeManager.canvasManager.context.fillStyle = this.renderColorRgba;
-        planeManager.canvasManager.renderSquare2D(this.posX, this.posY, this.width, this.height);
-    }
 }

@@ -29,8 +29,8 @@ export class SoilHueSlider extends WindowElement {
             this.samples[i + 1].setMaterialConfig(this._mc);
 
             let gradient = this.window.getContext().createLinearGradient(startX + (i * w), startY, startX + (i + 1) * w, startY);
-            gradient.addColorStop(0, rgbToHex(...this.samples[i + 0].materialColorRgb));
-            gradient.addColorStop(1, rgbToHex(...this.samples[i + 1].materialColorRgb));
+            gradient.addColorStop(0, rgbToHex(...this.samples[i + 0].materialColor));
+            gradient.addColorStop(1, rgbToHex(...this.samples[i + 1].materialColor));
             
             this.window.getContext().fillStyle = gradient;
             this.window.getContext().fillRect(startX + (i * w), startY, w, startY);

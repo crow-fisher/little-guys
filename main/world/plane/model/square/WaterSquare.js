@@ -22,7 +22,7 @@ export class WaterSquare extends LiveSquare {
 
         this.outflowWater(box);
         this.neighborCollapse(box);
-        this.materialColorRgb = multiplyVectorByScalar([78, 201, 195], 1); // .8 + .2 * this.waterGroup.getSound(box.plane.planeManager.mainManager.audioManager.audioInputManager, this.posX, this.posY));
+        this.materialColor = multiplyVectorByScalar([78, 201, 195], 1); // .8 + .2 * this.waterGroup.getSound(box.plane.planeManager.mainManager.audioManager.audioInputManager, this.posX, this.posY));
         this.processRenderColor(box);
     }
     flowTick(box) {
@@ -65,7 +65,7 @@ export class WaterSquare extends LiveSquare {
     }
 
     processMaterialColor() {
-        this.materialColorRgb = [78, 201, 195]
+        this.materialColor = [78, 201, 195]
     }
 
     render(planeManager, box) {

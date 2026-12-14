@@ -58,7 +58,7 @@ export class SoilSquare extends LiveSquare {
         }
     }
     processRenderColor(box) {
-        this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColorRgb, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
+        this.renderColor = rgbToRgba(...multiplyVectorsMultDest(this.materialColor, box.lighting, 1 - (this.waterContainment * .5), this.renderColorRgb), this.opacity);
     }
     processMaterialConfig(materialConfig) {
         this.type = materialConfig.type;
@@ -108,7 +108,7 @@ export class SoilSquare extends LiveSquare {
         ]
         this.materialColorHsv = rgb2hsv(...this.materialColorRaw)
         this.materialColorHsvAdj = addVectors(this.materialColorHsv, [this.offsetHue, this.offsetSaturation, this.offsetValue]);
-        this.materialColorRgb = hsvToRgb(...this.materialColorHsvAdj);
+        this.materialColor = hsvToRgb(...this.materialColorHsvAdj);
     }
     processMaterialProperties() {
         this.processWaterflowProperties();
@@ -200,7 +200,7 @@ export class SoilSquare extends LiveSquare {
         );
     }
     getGravitationalPressure() {
-        return -0.02 * 9.8 * this.posY;
+        return -0.02 * 9.8 * this.pos[1];
     }
 
 }   

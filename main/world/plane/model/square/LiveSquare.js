@@ -53,10 +53,10 @@ export class LiveSquare extends Square {
         this.lnt = box.plane.planeManager.mainManager.timeManager.curDate;
     }
     processMaterialColor() {
-        this.materialColorRgb = [25, 173, 173];
+        this.materialColor = [25, 173, 173];
     }
     processRenderColor(box) {
-        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColorRgb, box.lighting, this.renderColorRgb), this.opacity);
+        this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColor, box.lighting, this.renderColorRgb), this.opacity);
     }
 
     movementNb(nb, idx) {
@@ -71,6 +71,7 @@ export class LiveSquare extends Square {
         }
     }
     movementPhysics(box) {
+        return;
         this.text = this.posY.toFixed(1);
         if (!this.gravity) {
             return;
