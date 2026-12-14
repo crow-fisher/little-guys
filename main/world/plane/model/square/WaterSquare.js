@@ -68,9 +68,9 @@ export class WaterSquare extends LiveSquare {
         this.materialColorRgb = [78, 201, 195]
     }
 
-    render(planeManager) {
+    render(planeManager, box) {
         if (this.nbTopW && (this.nbTopW.nbTopW ?? this.nbTopW.nbTopL))
-            return super.render(planeManager)
+            return super.render(planeManager, box)
 
         if (this.nbTopW && (!this.nbTopW.nbTopW)) {
             return;
