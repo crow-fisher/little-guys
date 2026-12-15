@@ -16,6 +16,7 @@ export class LiveSquare extends Square {
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedSide = [0, 0]
+        this.movementEnd = [0, 0]
     }
     update(box) {
         super.update(box);
@@ -64,15 +65,13 @@ export class LiveSquare extends Square {
             return;
 
         if (this.speedSide[idx] == 1) {
-            this.speedTick[idx] = Math.min(this.speedTick[idx], (this.nb0.posX - this.posX) - 1);
-            if ((this.nb0.posX - (this.posX + this.speedTick[idx])) == 1) {
-                this.speed[idx] = this.nb0.speed[idx];
+            this.speedTick[idx] = Math.min(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) - 1);
+            if ((nb.pos[idx] - (this.pos[idx] + this.speedTick[idx])) == 1) {
+                this.speed[idx] = nb.speed[idx];
             }
         }
     }
     movementPhysics(box) {
-        return;
-        this.text = this.posY.toFixed(1);
         if (!this.gravity) {
             return;
         }
@@ -98,32 +97,12 @@ export class LiveSquare extends Square {
             this.nb1 = (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
         }
 
-        if (this.nb0) {
-            if (this.speedSide[0] == 1) {
-                this.speedTick[0] = Math.min(this.speedTick[0], (this.nb0.posX - this.posX) - 1);
-                if ((this.nb0.posX - (this.posX + this.speedTick[0])) == 1) {
-                    this.speed[0] = this.nb0.speed[0];
-                }
-            }
-        }
+        this.movementNb(this.nb0, 0);
+        this.movementNb(this.nb1, 1);
 
-        if (this.nb1) {
-            if (this.speedSide[1] == 1) {
-                this.speedTick[1] = Math.min(this.speedTick[1], (this.nb1.posY - this.posY) - 1);
-                if ((this.nb1.posY - (this.posY + this.speedTick[1])) == 1) {
-                    this.speed[1] = this.nb1.speed[1];
-                }
-            }
-        }
-
-
-        addFFVec2Dest(this.posX, this.posY, this.speedTick, this.movementEnd);
+        addVec2Dest(this.pos, this.speedTick, this.movementEnd);
         this.next = box.plane.getBox(...this.movementEnd, true);
-
         box.plane.move(this, box, this.next);
-        box = this.next;
-        this.posX = this.movementEnd[0];
-        this.posY = this.movementEnd[1];
-        return;
+        copyVecValue(this.movementEnd, this.pos);
     }
 }
