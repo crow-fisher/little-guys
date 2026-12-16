@@ -13,6 +13,7 @@ export class LiveSquare extends Square {
         this.height = 1;
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
+        this.force = [0, 0];
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedSide = [0, 0]
@@ -77,7 +78,7 @@ export class LiveSquare extends Square {
         }
 
         this.speed[1] += 4.92125984 / 9806.65;
-        this.speed[0] += .5 / 9806.65;
+        this.speed[0] += .005 / 9806.65;
 
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
 
@@ -92,9 +93,14 @@ export class LiveSquare extends Square {
 
         if (this.speedSide[0] != 0) {
             this.nb0 = (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
+            if (this.nb0)
+                this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
+
         }
         if (this.speedSide[1] != 0) {
             this.nb1 = (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
+            if (this.nb1)
+                this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
 
         this.movementNb(this.nb0, 0);
