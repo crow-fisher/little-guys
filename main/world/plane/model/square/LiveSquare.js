@@ -81,6 +81,7 @@ export class LiveSquare extends Square {
     }
     movementPhysics(box) {
         if (!this.gravity) {
+            this.force = [0, 0];
             return;
         }
 
@@ -129,6 +130,10 @@ export class LiveSquare extends Square {
             this.nb1.force[1] += this.force[1];
         } else {
             this.speed[1] += this.force[1]
+        }
+
+        if (this.force[1] > .0001) {
+            this.text = (this.force[1] * 10000).toFixed()
         }
 
         this.force[0] = 0;
