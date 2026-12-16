@@ -77,9 +77,6 @@ export class LiveSquare extends Square {
             return;
         }
 
-        this.speed[1] += 4.92125984 / 9806.65;
-        this.speed[0] += .005 / 9806.65;
-
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
 
         this.speedTick[0] = clamp(this.speedTick[0], -1);
@@ -88,8 +85,18 @@ export class LiveSquare extends Square {
         this.speedSide[0] = side(this.speed[0]);
         this.speedSide[1] = side(this.speed[1]);
 
+        this.movementNb(this.nb0, 0);
+        this.movementNb(this.nb1, 1);
+
+        addVec2Dest(this.pos, this.speedTick, this.movementEnd);
+        this.next = box.plane.getBox(...this.movementEnd, true);
+        box.plane.move(this, box, this.next);
+        copyVecValue(this.movementEnd, this.pos);
+
         this.nb0 = null;
         this.nb1 = null;
+        this.nb0t = false;
+        this.nb1t = false;
 
         if (this.speedSide[0] != 0) {
             this.nb0 = (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
@@ -103,12 +110,23 @@ export class LiveSquare extends Square {
                 this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
 
-        this.movementNb(this.nb0, 0);
-        this.movementNb(this.nb1, 1);
+        this.force[0] += .05 / 9806.65;
+        this.force[1] += 4.92125984 / 9806.65;
 
-        addVec2Dest(this.pos, this.speedTick, this.movementEnd);
-        this.next = box.plane.getBox(...this.movementEnd, true);
-        box.plane.move(this, box, this.next);
-        copyVecValue(this.movementEnd, this.pos);
+        if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
+            this.nb0.force[0] += this.force[0];
+        } else {
+            this.speed[0] += this.force[0]
+        }
+
+        if (this.nb1t && side(this.force[1]) == this.speedSide[1]) {
+            this.nb1.force[1] += this.force[1];
+        } else {
+            this.speed[1] += this.force[1]
+        }
+
+        this.force[0] = 0;
+        this.force[1] = 0;
+
     }
 }
