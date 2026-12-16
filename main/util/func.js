@@ -25,5 +25,5 @@ export function clamp(value, min = 0, max = 1) {
     return Math.min(max, Math.max(min, value))
 }
 export function side(value) {
-  return value == 0 ? 0 : ((value < 1) ? 1 : -1)
+  return value == 0 ? 0 : ((value < 0) ? -1 : 1)
 }

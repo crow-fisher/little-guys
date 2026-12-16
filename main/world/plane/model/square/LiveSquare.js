@@ -71,6 +71,13 @@ export class LiveSquare extends Square {
                 this.speed[idx] = nb.speed[idx];
             }
         }
+
+        if (this.speedSide[idx] == -1) {
+            this.speedTick[idx] = Math.max(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) + 1);
+            if (((this.pos[idx] + this.speedTick[idx]) - nb.pos[idx]) == 1) {
+                this.speed[idx] = nb.speed[idx];
+            }
+        }
     }
     movementPhysics(box) {
         if (!this.gravity) {
@@ -110,7 +117,6 @@ export class LiveSquare extends Square {
                 this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
 
-        this.force[0] += .05 / 9806.65;
         this.force[1] += 4.92125984 / 9806.65;
 
         if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
