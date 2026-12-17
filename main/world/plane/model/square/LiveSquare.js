@@ -2,7 +2,7 @@
 import { rgbToRgba } from "../../../../color/color.js";
 import { randRange } from "../../../../common.js";
 import { clamp, side } from "../../../../util/func.js";
-import { addFFVec2Dest, addFFVec2DestMult, addVec2Dest, copyVecValue, getVec2Length, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
+import { addFFVec2Dest, addFFVec2DestMult, addVec2, addVec2Dest, addVectors, copyVecValue, getVec2Length, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarClampDest, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
@@ -13,7 +13,7 @@ export class LiveSquare extends Square {
         this.height = 1;
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
-        this.force = [0, 0];
+        this.force = [0, .01];
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedSide = [0, 0]
@@ -79,18 +79,15 @@ export class LiveSquare extends Square {
         }
     }
     squareMovement(box) {
-        multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
-
-        this.speedTick[0] = clamp(this.speedTick[0], -1);
-        this.speedTick[1] = clamp(this.speedTick[1], -1);
-
         this.speedSide[0] = side(this.speed[0]);
         this.speedSide[1] = side(this.speed[1]);
 
         this.movementNb(this.nb0, 0);
         this.movementNb(this.nb1, 1);
 
-        addVec2Dest(this.pos, this.speedTick, this.pos);
+        multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
+        addVec2(this.pos, this.speedTick);
+        
         this.next = box.plane.getBox(...this.pos, true);
         box.plane.move(this, box, this.next);
 
@@ -100,10 +97,9 @@ export class LiveSquare extends Square {
             this.force = [0, 0];
             return;
         }
-        this.force[1] += 4.92125984 / 9806.65;
-
         this.squareMovement(box);
-        this.squareImpulse(box);
+        copyVecValue(this.force, this.speed);
+        // this.squareImpulse(box);
     }
 
     squareImpulse(box) {
@@ -135,13 +131,11 @@ export class LiveSquare extends Square {
         } else {
             this.speed[1] += this.force[1]
         }
-
         if (this.force[1] > .0001) {
             this.text = (this.force[1] * 10000).toFixed()
         }
 
-        this.force[0] = 0;
-        this.force[1] = 0;
-
+        this.force[0] *= 0.999;
+        this.force[1] *= 0.999;
     }
 }

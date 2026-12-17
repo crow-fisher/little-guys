@@ -1,3 +1,4 @@
+import { clamp } from "./func.js";
 
 export function normalizeVec3Real(vector) {
   let len = (vector[0] ** 2 + vector[1] ** 2 + vector[2] ** 2) ** 0.5
@@ -53,6 +54,11 @@ export function addVectorsCopy(v1, v2) {
 
 export function addVectorsCopyMult(v1, v2, m) {
   return addVectorsMult(structuredClone(v1), v2, m);
+}
+
+export function addVec2(v1, v2, m=1) {
+  v1[0] += v2[0] * m;
+  v1[1] += v2[1] * m;
 }
 
 export function addVectors(v1, v2) {
@@ -217,6 +223,11 @@ export function multiplyVectorByScalarCopy(vecIn, scalar, nm = 3) {
 export function multiplyVectorByScalarDest(vec, scalar, dest) {
   for (let i = 0; i < vec.length; i++) {
     dest[i] = vec[i] * scalar;
+  }
+} 
+export function multiplyVectorByScalarClampDest(vec, scalar, dest, min, max) {
+  for (let i = 0; i < vec.length; i++) {
+    dest[i] = clamp(vec[i] * scalar, min, max);
   }
 }
 export function multiplyVectorByScalarDestAdd(vec, scalar, dest) {
