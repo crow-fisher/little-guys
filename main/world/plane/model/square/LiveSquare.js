@@ -13,7 +13,7 @@ export class LiveSquare extends Square {
         this.height = 1;
         this.pid = PID_SOIL_LIVE_SQUARE;
         this.lfr = 1;
-        this.force = [0, .01];
+        this.force = [0, 0];
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedSide = [0, 0]
@@ -86,7 +86,7 @@ export class LiveSquare extends Square {
         this.nb0 = (this.speedSide[0] == 0) ? null : (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
         this.nb1 = (this.speedSide[1] == 0) ? null : (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
 
-        multiplyVectorByScalarClampDest(this.speed, 3, this.speedTick, -1);
+        multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
 
         this.movementNb(this.nb0, 0);
         this.movementNb(this.nb1, 1);
@@ -102,6 +102,7 @@ export class LiveSquare extends Square {
             this.force = [0, 0];
             return;
         }
+        this.force[1] += .002;
         this.squareMovement(box);
         copyVecValue(this.force, this.speed);
         // this.squareImpulse(box);
