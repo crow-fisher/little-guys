@@ -112,7 +112,8 @@ export class Plane {
         for (let i = this.wws(); i <= this.wwe(); i++) {
             if (this.boxes.get(i) == null)
                 continue;
-            for (let j = this.whe(); j >= this.whs(); j--) {
+            // for (let j = this.whe(); j >= this.whs(); j--) {
+            for (let j = this.whs(); j <= this.whe(); j++) {
                 let b = this.getBox(i, j, true);
                 if (b.squares.size > 0) {
                     this.tickBoxes.add(b);

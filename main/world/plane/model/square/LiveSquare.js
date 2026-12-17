@@ -17,7 +17,6 @@ export class LiveSquare extends Square {
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedSide = [0, 0]
-        this.movementEnd = [0, 0]
     }
     update(box) {
         super.update(box);
@@ -62,7 +61,7 @@ export class LiveSquare extends Square {
     }
 
     movementNb(nb, idx) {
-        if (!nb)
+        if (!nb || this.speed[idx] == 0)
             return;
 
         if (this.speedSide[idx] == 1) {
@@ -79,12 +78,7 @@ export class LiveSquare extends Square {
             }
         }
     }
-    movementPhysics(box) {
-        if (!this.gravity) {
-            this.force = [0, 0];
-            return;
-        }
-
+    squareMovement(box) {
         multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
 
         this.speedTick[0] = clamp(this.speedTick[0], -1);
@@ -96,29 +90,39 @@ export class LiveSquare extends Square {
         this.movementNb(this.nb0, 0);
         this.movementNb(this.nb1, 1);
 
-        addVec2Dest(this.pos, this.speedTick, this.movementEnd);
-        this.next = box.plane.getBox(...this.movementEnd, true);
+        addVec2Dest(this.pos, this.speedTick, this.pos);
+        this.next = box.plane.getBox(...this.pos, true);
         box.plane.move(this, box, this.next);
-        copyVecValue(this.movementEnd, this.pos);
 
+    }
+    movementPhysics(box) {
+        if (!this.gravity) {
+            this.force = [0, 0];
+            return;
+        }
+        this.force[1] += 4.92125984 / 9806.65;
+
+        this.squareMovement(box);
+        this.squareImpulse(box);
+    }
+
+    squareImpulse(box) {
         this.nb0 = null;
-        this.nb1 = null;
         this.nb0t = false;
+        this.nb1 = null;
         this.nb1t = false;
 
         if (this.speedSide[0] != 0) {
             this.nb0 = (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
             if (this.nb0)
                 this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
-
         }
+
         if (this.speedSide[1] != 0) {
             this.nb1 = (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
             if (this.nb1)
                 this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
-
-        this.force[1] += 4.92125984 / 9806.65;
 
         if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
             this.nb0.force[0] += this.force[0];
