@@ -64,6 +64,7 @@ export class LiveSquare extends Square {
         if (!nb || this.speed[idx] == 0)
             return;
 
+        this.text = this.pos[1].toFixed(1)
         if (this.speedSide[idx] == 1) {
             this.speedTick[idx] = Math.min(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) - 1);
             if ((nb.pos[idx] - (this.pos[idx] + this.speedTick[idx])) == 1) {
@@ -82,10 +83,14 @@ export class LiveSquare extends Square {
         this.speedSide[0] = side(this.speed[0]);
         this.speedSide[1] = side(this.speed[1]);
 
+        this.nb0 = (this.speedSide[0] == 0) ? null : (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
+        this.nb1 = (this.speedSide[1] == 0) ? null : (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
+
+        multiplyVectorByScalarClampDest(this.speed, 3, this.speedTick, -1);
+
         this.movementNb(this.nb0, 0);
         this.movementNb(this.nb1, 1);
 
-        multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
         addVec2(this.pos, this.speedTick);
         
         this.next = box.plane.getBox(...this.pos, true);
@@ -109,13 +114,11 @@ export class LiveSquare extends Square {
         this.nb1t = false;
 
         if (this.speedSide[0] != 0) {
-            this.nb0 = (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
             if (this.nb0)
                 this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
         }
 
         if (this.speedSide[1] != 0) {
-            this.nb1 = (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
             if (this.nb1)
                 this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
