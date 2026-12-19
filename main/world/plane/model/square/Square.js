@@ -19,7 +19,11 @@ export class Square {
     }
 
     update(box) {
-        this.lastTick = box.plane.planeManager.mainManager.timeManager.curDate;
+        if (this.lastTick != box.plane.planeManager.mainManager.timeManager.curDate) {
+            this.lastTick = box.plane.planeManager.mainManager.timeManager.curDate;
+            return true;
+        }
+        return false;
     }
     render(planeManager, box) {
         planeManager.canvasManager.context.fillStyle = this.renderColor;

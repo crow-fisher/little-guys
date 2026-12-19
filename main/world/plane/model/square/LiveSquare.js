@@ -19,10 +19,10 @@ export class LiveSquare extends Square {
         this.speedSide = [0, 0]
     }
     update(box) {
-        super.update(box);
-        this.processNeighbors(box);
-        this.movementPhysics(box);
-
+        if (super.update(box)) {
+            this.processNeighbors(box);
+            this.movementPhysics(box);
+        }
     }
     render(planeManager, box) {
         if (planeManager.mcc.live.visibilityMask & 1 == 1) {
@@ -64,7 +64,6 @@ export class LiveSquare extends Square {
         if (!nb || this.speed[idx] == 0)
             return;
 
-        this.text = this.pos[1].toFixed(1)
         if (this.speedSide[idx] == 1) {
             this.speedTick[idx] = Math.min(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) - 1);
             if ((nb.pos[idx] - (this.pos[idx] + this.speedTick[idx])) == 1) {
@@ -92,7 +91,7 @@ export class LiveSquare extends Square {
         this.movementNb(this.nb1, 1);
 
         addVec2(this.pos, this.speedTick);
-        
+
         this.next = box.plane.getBox(...this.pos, true);
         box.plane.move(this, box, this.next);
 
@@ -102,10 +101,10 @@ export class LiveSquare extends Square {
             this.force = [0, 0];
             return;
         }
-        this.force[1] += .002;
+
+        this.force[1] += .0002;
         this.squareMovement(box);
-        copyVecValue(this.force, this.speed);
-        // this.squareImpulse(box);
+        this.squareImpulse(box);
     }
 
     squareImpulse(box) {
@@ -134,12 +133,7 @@ export class LiveSquare extends Square {
             this.nb1.force[1] += this.force[1];
         } else {
             this.speed[1] += this.force[1]
+            this.force[1] = 0;
         }
-        if (this.force[1] > .0001) {
-            this.text = (this.force[1] * 10000).toFixed()
-        }
-
-        this.force[0] *= 0.999;
-        this.force[1] *= 0.999;
     }
 }
