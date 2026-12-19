@@ -112,11 +112,11 @@ export class LiveSquare extends Square {
         this.nb1t = false;
 
         if (this.nb0 && this.speedSide[0] != 0) {
-                this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
+            this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
         }
 
         if (this.nb1 && this.speedSide[1] != 0) {
-                this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
+            this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
 
         if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
