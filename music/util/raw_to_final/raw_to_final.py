@@ -21,21 +21,22 @@ outWriter.add_page(index2Page)
 numPages = len(sheetsReader.pages)
 
 for i in range(min(300, numPages)):
-# for i in range(4, 5):
+# for i in range(4, 7):
     print("On page ", i)
     page = sheetsReader.pages[i]
     scale = 1.43; 
     page.add_transformation(Transformation().scale(sx=scale, sy=scale))
     page.add_transformation(Transformation().translate(
                     -101, 
-                    -271
+                    -271 + (i % 2) * 6
                 ))
 
-    nb = page.mediabox.top * 0.07 - (i % 2) * 11 - 15
-    page.mediabox.lower_left = (
-        page.mediabox.left,
-        nb
-    )
+    # nb = page.mediabox.top * 0.07 - (i % 2) * 11 - 15
+    # nb = page.mediabox.top * 0.07 - (i % 2) * 0 - 15
+    # page.mediabox.lower_left = (
+    #     page.mediabox.left,
+    #     nb
+    # )
 
     outWriter.add_page(page)
 

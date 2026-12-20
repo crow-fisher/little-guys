@@ -1,10 +1,12 @@
 
 import { rgbToRgba } from "../../../../color/color.js";
-import { randRange } from "../../../../common.js";
+import { randNumber, randRange } from "../../../../common.js";
 import { clamp, side } from "../../../../util/func.js";
 import { addFFVec2Dest, addFFVec2DestMult, addVec2, addVec2Dest, addVectors, copyVecValue, getVec2Length, getVec2LengthSquared, multiplyVectorByScalar, multiplyVectorByScalarClampDest, multiplyVectorByScalarDest, multiplyVectorsDest, normalizeVec2, normalizeVec2Dest } from "../../../../util/vector.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
+
+const G = .0002;
 
 export class LiveSquare extends Square {
     constructor(posX, posY) {
@@ -102,7 +104,7 @@ export class LiveSquare extends Square {
             return;
         }
 
-        this.force[1] += .0002;
+        this.force[1] += G;
         this.squareMovement(box);
         this.squareImpulse(box);
     }
@@ -131,9 +133,10 @@ export class LiveSquare extends Square {
             this.speed[1] += this.force[1]
         }
 
-        this.text = (this.force[1] * 10000).toFixed()
-        this.force[0] /= 10;
-        this.force[1] /= 10;
+        this.force[0] += (this.speedSide[0] == 0 ? randRange(-1, 1) : this.speedSide[0]) * Math.max(0, this.force[1] - (G * 3));
+
+        this.force[0] *= .9;
+        this.force[1] *= .9;
 
     }
 }
