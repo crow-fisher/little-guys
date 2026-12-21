@@ -62,7 +62,7 @@ export class Plane {
     }
     move(square, fromBox, toBox) {
         if (fromBox == toBox) {
-            return;
+            return true;
         }
         return this.add(square, toBox) && this.delete(square, fromBox);
     }

@@ -67,14 +67,14 @@ export class LiveSquare extends Square {
             return;
 
         if (this.speedSide[idx] == 1) {
-            this.speedTick[idx] = Math.min(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) - 1);
+            this.speedTick[idx] = Math.min(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) - 1) * .9);
             if ((nb.pos[idx] - (this.pos[idx] + this.speedTick[idx])) == 1) {
                 this.speed[idx] = nb.speed[idx];
             }
         }
 
         if (this.speedSide[idx] == -1) {
-            this.speedTick[idx] = Math.max(this.speedTick[idx], (nb.pos[idx] - this.pos[idx]) + 1);
+            this.speedTick[idx] = Math.max(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) + 1) * .9);
             if (((this.pos[idx] + this.speedTick[idx]) - nb.pos[idx]) == 1) {
                 this.speed[idx] = nb.speed[idx];
             }
@@ -95,7 +95,9 @@ export class LiveSquare extends Square {
         addVec2(this.pos, this.speedTick);
 
         this.next = box.plane.getBox(...this.pos, true);
-        box.plane.move(this, box, this.next);
+        if (!box.plane.move(this, box, this.next)) {
+            addVec2(this.pos, this.speedTick, -1);
+        }
 
     }
     movementPhysics(box) {
@@ -132,11 +134,6 @@ export class LiveSquare extends Square {
         } else {
             this.speed[1] += this.force[1]
         }
-
-        this.force[0] += (this.speedSide[0] == 0 ? randRange(-1, 1) : this.speedSide[0]) * Math.max(0, this.force[1] - (G * 3));
-
-        this.force[0] *= .9;
-        this.force[1] *= .9;
 
     }
 }
