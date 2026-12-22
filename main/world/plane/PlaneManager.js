@@ -135,7 +135,9 @@ export class PlaneManager extends RuntimeComponent {
             boxSoilSq.waterContainment += Math.min((.001 / (1 + 100 * boxSoilSq.type)), (0.5 - boxSoilSq.waterContainment));
         }
     }
-
+    airBrush(box) {
+        box.airPressure += .1;
+    }
     liveBrush(box) {
         if (box == null) {
             return;
@@ -175,6 +177,8 @@ export class PlaneManager extends RuntimeComponent {
                 break;
             case 3:
                 return this.waterBrush(box);
+            case 4:
+                return this.airBrush(box);
             default:
                 return;
         }
@@ -199,7 +203,7 @@ export class PlaneManager extends RuntimeComponent {
         let cx = this.cameraManager.windowWidthStart + (px / this.cameraManager.totalWidth) * this.cameraManager.windowWidth;
         let cy = this.cameraManager.windowHeightStart + (py / this.cameraManager.totalHeight) * this.cameraManager.windowHeight;
 
-        if (this.mcc.live.mode >= 1) { // light, sound
+        if (this.mcc.live.mode >= 1 && this.mcc.live.mode < 4) { // light, sound
             return this.liveBrush(this.activePlane().getBox(cx, cy))
         }
 

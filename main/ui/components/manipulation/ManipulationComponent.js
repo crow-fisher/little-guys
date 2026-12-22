@@ -119,6 +119,13 @@ export class ManipulationComponent extends Component {
         let soundCC = new ConditionalContainer(1, () => this.gcoLive().mode == 2)
         this.liveCC.addElement(soundCC);
 
+        this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
+            () => this.gcoLive().mode == 4, (v) => this.gcoLive().mode = 4,
+            "air", () => "#5c5752", () => "#d3c7bb"));
+
+        let airCC = new ConditionalContainer(1, () => this.gcoLive().mode == 4)
+        this.liveCC.addElement(airCC);
+
     }
 
     gcoPlane() {
@@ -148,7 +155,7 @@ export class ManipulationComponent extends Component {
     }
 
     getDefaultConfig() {
-        return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":0.6493506493506493,"brushStrength":-20},"static":{},"live":{"mode":0,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":0,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":168,"offsetY":48,"sizeX":385,"sizeY":800}}
+        return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":0.6493506493506493,"brushStrength":-20},"static":{},"live":{"mode":3,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":0,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":136,"offsetY":57,"sizeX":382,"sizeY":882}}
         return {
             "colorConfig": {
                 "h": 0,

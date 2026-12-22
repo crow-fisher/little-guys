@@ -1,3 +1,4 @@
+import { hsvToHex, hsvToRgba } from "../../../color/color.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 import { LiveSquare } from "./square/LiveSquare.js";
 import { SoilSquare } from "./square/SoilSquare.js";
@@ -19,7 +20,9 @@ export class Box {
         this.lfrSquare = 0;
         this.plfrSquare = 0;
         this.lastTouched = Date.now();
+
         this.airPressure = 1;
+        this.airFlow = [0, 0];
     }
     update() {
         this.lightSource?.update(this.plane, this);
@@ -30,9 +33,23 @@ export class Box {
         return this.dirty;
     }
 
-    renderBox(planeManager) {
-        planeManager.canvasManager.context.fillStyle = "rgba(255, 0, 0, .1)"
-        planeManager.canvasManager.renderSquare2D(this.posX, this.posY, 1, 1);
+    prepareAtmosphereNb(atmScale, isNewScale) {
+        if (isNewScale) {
+            this.c_nbLeft = this.nbLeft(true, atmScale)
+            this.c_nbRight = this.nbRight(true, atmScale)
+            this.c_nbBot = this.nbBot(true, atmScale)
+            this.c_nbTop = this.nbTop(true, atmScale)
+        } else {
+            this.c_nbLeft = this.c_nbLeft ?? this.nbLeft(true, atmScale)
+            this.c_nbRight = this.c_nbRight ?? this.nbRight(true, atmScale)
+            this.c_nbBot = this.c_nbBot ?? this.nbBot(true, atmScale)
+            this.c_nbTop = this.c_nbTop ?? this.nbTop(true, atmScale)
+        }
+    }
+
+    renderAtmosphere(planeManager, atmScale) {
+        planeManager.canvasManager.context.fillStyle = hsvToRgba(this.airPressure * 360, .8, .8, .2);
+        planeManager.canvasManager.renderSquare2D(this.posX, this.posY, atmScale, atmScale);
     }
 
     render(planeManager) {
@@ -43,20 +60,18 @@ export class Box {
         this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager, this);
         this.lightSource?.render(planeManager, this);
 
-        // this.renderBox(planeManager);
-
     }
-    nbLeft(create = false) {
-        return this.plane.getBox(this.posX - 1, this.posY, create)
+    nbLeft(create = false, d = 1) {
+        return this.plane.getBox(this.posX - d, this.posY, create)
     }
-    nbRight(create = false) {
-        return this.plane.getBox(this.posX + 1, this.posY, create)
+    nbRight(create = false, d = 1) {
+        return this.plane.getBox(this.posX + d, this.posY, create)
     }
-    nbBot(create = false) {
-        return this.plane.getBox(this.posX, this.posY + 1, create)
+    nbBot(create = false, d = 1) {
+        return this.plane.getBox(this.posX, this.posY + d, create)
     }
-    nbTop(create = false) {
-        return this.plane.getBox(this.posX, this.posY - 1, create)
+    nbTop(create = false, d = 1) {
+        return this.plane.getBox(this.posX, this.posY - d, create)
     }
     addSquare(pid, posX, posY, param) {
         let sq = this._addSquare(pid, posX, posY, param);
@@ -73,7 +88,18 @@ export class Box {
         }
     }
 
-    atmosphereTick() {
+    atmosphereTick(atmScale, isNewScale) {
+        this.prepareAtmosphereNb(atmScale, isNewScale);
+        this.atmosphereTickNeighbor(this.c_nbLeft);
+        this.atmosphereTickNeighbor(this.c_nbRight);
+        this.atmosphereTickNeighbor(this.c_nbBot);
+        this.atmosphereTickNeighbor(this.c_nbTop);
+    }
+
+    atmosphereTickNeighbor(nb, relX, relY) {
+        this._t1 = (this.airPressure + nb.airPressure) / 2;
+        this.airPressure = this._t1;
+        nb.airPressure = this._t1;
 
     }
 

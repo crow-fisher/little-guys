@@ -36,10 +36,11 @@ export class LiveSquare extends Square {
         if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)
             return;
 
-        this.nbLeft = box.nbLeft(true)
-        this.nbRight = box.nbRight(true)
-        this.nbBot = box.nbBot(true)
-        this.nbTop = box.nbTop(true)
+        // todo: merge this implementation with the box's references to these objects
+        this.nbLeft = this.nbLeft ?? box.nbLeft(true)
+        this.nbRight = this.nbRight ?? box.nbRight(true)
+        this.nbBot = this.nbBot ?? box.nbBot(true)
+        this.nbTop = this.nbTop ?? box.nbTop(true)
 
         this.nbCentW = box.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);

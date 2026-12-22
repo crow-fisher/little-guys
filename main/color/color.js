@@ -18,7 +18,7 @@ export function rgbToHex(r, g, b) {
     return "#" + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
 }
 
-export function rgbToRgba(r, g, b, a=1, am=1) {
+export function rgbToRgba(r, g, b, a = 1, am = 1) {
     if (a < 0) {
         let hsv = rgb2hsv(clamp(r / 255), clamp(g / 255), clamp(b / 255));
         hsv[0] += 180;
@@ -38,5 +38,5 @@ export function hsvToHex(h, s, v) {
 
 export function hsvToRgba(h, s, v, o) {
     let f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
-    return "rgba(" + f(5) + "," + f(3) + "," + f(1) + "," + o + ")";
+    return "rgba(" + f(5) * 255 + "," + f(3) * 255 + "," + f(1) * 255 + "," + o + ")";
 }

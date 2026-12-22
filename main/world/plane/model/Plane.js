@@ -12,6 +12,7 @@ export class Plane {
         this.gid = 0;
         this.tickBoxes = new Set();
         this.dirtyBoxes = new Set();
+        this.atmScale = 4;
 
         this.initPlaneLightEmitters();
     }
@@ -88,7 +89,17 @@ export class Plane {
         this.updateLightEmitters();
         this.updateAtmosphere();
         this.dirtyBoxes.clear();
+
     }
+
+    renderAtmosphere() {
+        for (let i = this.wwsAtm(); i <= this.wweAtm(); i += this.atmScale) {
+            for (let j = this.whsAtm(); j <= this.wheAtm(); j += this.atmScale) {
+                this.getBox(i, j, true).renderAtmosphere(this.planeManager, this.atmScale);
+            }
+        }
+    }
+
 
     wws() {
         return this.planeManager.cameraManager.windowWidthStart;
@@ -102,6 +113,18 @@ export class Plane {
     whe() {
         return this.planeManager.cameraManager.windowHeightEnd;
     }
+    wwsAtm() {
+        return this.wws() - this.wws() % this.atmScale;
+    }
+    wweAtm() {
+        return this.wwe() - this.wwe() % this.atmScale;
+    }
+    whsAtm() {
+        return this.whs() - this.whs() % this.atmScale;
+    }
+    wheAtm() {
+        return this.whe() - this.whe() % this.atmScale;
+    }
     isBoxOnScreen(box) {
         return box.posX >= this.wws() && box.posX <= this.wwe() &&
             box.posY >= this.whs() && box.posY <= this.whe();
@@ -113,7 +136,7 @@ export class Plane {
             if (this.boxes.get(i) == null)
                 continue;
             for (let j = this.whe(); j >= this.whs(); j--) {
-            // for (let j = this.whs(); j <= this.whe(); j++) {
+                // for (let j = this.whs(); j <= this.whe(); j++) {
                 let b = this.getBox(i, j, true);
                 if (b.squares.size > 0) {
                     this.tickBoxes.add(b);
@@ -131,16 +154,30 @@ export class Plane {
     }
 
     updateAtmosphere() {
-        for (let i = this.wws(); i <= this.wwe(); i++) {
-            if (this.boxes.get(i) == null)
-                continue;
-            for (let j = this.whe(); j >= this.whs(); j--) {
-                this.getBox(i, j)?.atmosphereTick();
+        let windowArea = this.planeManager.cameraManager.windowHeight * this.planeManager.cameraManager.windowWidth;
+        let prevScale = this.atmScale;
+        if (windowArea < 20000) {
+            this.atmScale = 1;
+        } else if (windowArea < 40000) {
+            this.atmScale = 2;
+        } else if (windowArea < 120000) {
+            this.atmScale = 3;
+        } else if (windowArea < 240000) {
+            this.atmScale = 4;
+        } else {
+            this.atmScale = 5;
+        }
+        let isNewScale = this.atmScale != prevScale;
+        for (let i = this.wwsAtm(); i <= this.wweAtm(); i += this.atmScale) {
+            for (let j = this.whsAtm(); j <= this.wheAtm(); j += this.atmScale) {
+                this.getBox(i, j, true).atmosphereTick(this.atmScale, isNewScale);
             }
         }
     }
 
     render() {
         this.tickBoxes.forEach((b) => b.render(this.planeManager));
+        // DEBUG
+        this.renderAtmosphere(this.atmScale);
     }
 }
