@@ -40,6 +40,13 @@ export class CanvasManager extends RuntimeComponent {
         );
     }
 
+    renderLine(pathRef) {
+        this.context.beginPath();
+        this.context.moveTo(this.tx(pathRef[0][0]), this.ty(pathRef[0][1]));
+        this.context.lineTo(this.tx(pathRef[1][0]), this.ty(pathRef[1][1]));
+        this.context.stroke();
+    }
+
     renderPath(pathRef) {
         this.context.beginPath();
         this.context.moveTo(this.tx(pathRef[0][0]), this.ty(pathRef[0][1]));

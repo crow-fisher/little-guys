@@ -167,17 +167,17 @@ export class Plane {
         } else {
             this.atmScale = 5;
         }
-        let isNewScale = this.atmScale != prevScale;
-        for (let i = this.wwsAtm(); i <= this.wweAtm(); i += this.atmScale) {
-            for (let j = this.whsAtm(); j <= this.wheAtm(); j += this.atmScale) {
-                this.getBox(i, j, true).atmosphereTick(this.atmScale, isNewScale);
+            let isNewScale = this.atmScale != prevScale;
+            for (let i = this.wwsAtm(); i <= this.wweAtm(); i += this.atmScale) {
+                for (let j = this.whsAtm(); j <= this.wheAtm(); j += this.atmScale) {
+                    this.getBox(i, j, true).atmosphereTick(this.atmScale, isNewScale);
+                }
             }
         }
-    }
 
-    render() {
-        this.tickBoxes.forEach((b) => b.render(this.planeManager));
-        // DEBUG
-        this.renderAtmosphere(this.atmScale);
+        render() {
+            this.tickBoxes.forEach((b) => b.render(this.planeManager));
+            // DEBUG
+            this.renderAtmosphere(this.atmScale);
+        }
     }
-}

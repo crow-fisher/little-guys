@@ -1,4 +1,5 @@
 import { hsvToHex, hsvToRgba } from "../../../color/color.js";
+import { clamp } from "../../../util/func.js";
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_SQUARE, PID_STATIC_SQUARE, PID_WATER_LIVE_SQUARE } from "../const/squarePID.js";
 import { LiveSquare } from "./square/LiveSquare.js";
 import { SoilSquare } from "./square/SoilSquare.js";
@@ -21,8 +22,11 @@ export class Box {
         this.plfrSquare = 0;
         this.lastTouched = Date.now();
 
+        this.airPressureReturnRate = 0.98;
         this.airPressure = 1;
         this.airFlow = [0, 0];
+
+        this.airFlowPath = [];
     }
     update() {
         this.lightSource?.update(this.plane, this);
@@ -48,8 +52,23 @@ export class Box {
     }
 
     renderAtmosphere(planeManager, atmScale) {
-        planeManager.canvasManager.context.fillStyle = hsvToRgba(this.airPressure * 360, .8, .8, .2);
+        planeManager.canvasManager.context.fillStyle = hsvToRgba(this.airPressure * 360, clamp(this.airPressure / 5), .8, .1);
         planeManager.canvasManager.renderSquare2D(this.posX, this.posY, atmScale, atmScale);
+
+        planeManager.canvasManager.context.strokeStyle = "#ffffff";
+        planeManager.canvasManager.context.lineWidth = 4;
+
+        this.airFlowPath[0] = this.airFlowPath[0] ?? [0, 0];
+        this.airFlowPath[1] = this.airFlowPath[1] ?? [0, 0];
+
+        this.airFlowPath[0][0] = this.posX
+        this.airFlowPath[0][1] = this.posY
+
+        this.airFlowPath[1][0] = this.posX + clamp((this.airFlow[0] * 100), -4, 4);
+        this.airFlowPath[1][1] = this.posY + clamp((this.airFlow[1] * 100), -4, 4);
+
+        planeManager.canvasManager.renderLine(this.airFlowPath);
+
     }
 
     render(planeManager) {
@@ -89,17 +108,26 @@ export class Box {
     }
 
     atmosphereTick(atmScale, isNewScale) {
+        this.airPressure = this.airPressure * this.airPressureReturnRate + (1 - this.airPressureReturnRate);
+        this.airFlow[0] = 0;
+        this.airFlow[1] = 0;
         this.prepareAtmosphereNb(atmScale, isNewScale);
-        this.atmosphereTickNeighbor(this.c_nbLeft);
-        this.atmosphereTickNeighbor(this.c_nbRight);
-        this.atmosphereTickNeighbor(this.c_nbBot);
-        this.atmosphereTickNeighbor(this.c_nbTop);
+        this.atmosphereTickNeighbor(this.c_nbLeft, -1, 0);
+        this.atmosphereTickNeighbor(this.c_nbRight, 1, 0);
+        this.atmosphereTickNeighbor(this.c_nbBot, 0, 1);
+        this.atmosphereTickNeighbor(this.c_nbTop, 0, -1);
     }
 
     atmosphereTickNeighbor(nb, relX, relY) {
-        this._t1 = (this.airPressure + nb.airPressure) / 2;
-        this.airPressure = this._t1;
-        nb.airPressure = this._t1;
+        if (this.airPressure > nb.airPressure) {
+            this._t1 = (this.airPressure + nb.airPressure) / 2;
+
+            this.airFlow[0] += relX * (this.airPressure - this._t1);
+            this.airFlow[1] += relY * (this.airPressure - this._t1);
+
+            this.airPressure = this._t1;
+            nb.airPressure = this._t1;
+        }
 
     }
 

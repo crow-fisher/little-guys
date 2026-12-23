@@ -17,6 +17,6 @@ export class MouseCamera2ControlManager extends CameraControlManager {
         }
 
         this.cameraManager.camera2Zoom -= Math.round(this.cameraManager.mouseManager.wheel / 100);
-        this.cameraManager.camera2Zoom = clamp(this.cameraManager.camera2Zoom, 1, 48);
+        this.cameraManager.camera2Zoom = clamp(this.cameraManager.camera2Zoom, 4, 48);
     }
 }
