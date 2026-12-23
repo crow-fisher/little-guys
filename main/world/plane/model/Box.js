@@ -78,7 +78,13 @@ export class Box {
         this.squares.get(PID_SOIL_LIVE_SQUARE)?.render(planeManager, this);
         this.squares.get(PID_WATER_LIVE_SQUARE)?.render(planeManager, this);
         this.lightSource?.render(planeManager, this);
-
+    }
+    nbAtm() {
+        return this.plane.getBox(
+            this.posX - this.posX % this.plane.atmScale, 
+            this.posY - this.posY % this.plane.atmScale,
+            true 
+        );
     }
     nbLeft(create = false, d = 1) {
         return this.plane.getBox(this.posX - d, this.posY, create)

@@ -142,8 +142,6 @@ export class PlaneManager extends RuntimeComponent {
         if (box == null) {
             return;
         }
-
-                
         switch (this.mcc.live.mode) {
             case 0:
                 if (this.mouseManager.isButtonPressed(2)) {

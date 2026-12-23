@@ -178,6 +178,6 @@ export class Plane {
         render() {
             this.tickBoxes.forEach((b) => b.render(this.planeManager));
             // DEBUG
-            this.renderAtmosphere(this.atmScale);
+            // this.renderAtmosphere(this.atmScale);
         }
     }

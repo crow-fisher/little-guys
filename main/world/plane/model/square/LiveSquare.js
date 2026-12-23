@@ -23,6 +23,7 @@ export class LiveSquare extends Square {
     update(box) {
         if (super.update(box)) {
             this.processNeighbors(box);
+            this.atmospherePhysics(box);
             this.movementPhysics(box);
         }
     }
@@ -36,11 +37,11 @@ export class LiveSquare extends Square {
         if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)
             return;
 
-        // todo: merge this implementation with the box's references to these objects
-        this.nbLeft = this.nbLeft ?? box.nbLeft(true)
-        this.nbRight = this.nbRight ?? box.nbRight(true)
-        this.nbBot = this.nbBot ?? box.nbBot(true)
-        this.nbTop = this.nbTop ?? box.nbTop(true)
+        this.nbAtm = box.nbAtm();
+        this.nbLeft = box.nbLeft(true)
+        this.nbRight = box.nbRight(true)
+        this.nbBot = box.nbBot(true)
+        this.nbTop = box.nbTop(true)
 
         this.nbCentW = box.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);
@@ -119,14 +120,13 @@ export class LiveSquare extends Square {
             this.force = [0, 0];
             return;
         }
-        this.force[1] += G;
+        this.force[1] += G * 8;
         this.squareFriction(this.nb1t, this.nb1, 0);
         this.squareFriction(this.nb0t, this.nb0, 1);
         this.movementPrepare(box);
         this.squareMovement(box);
         this.squareImpulse(box);
     }
-
     squareImpulse(box) {
         if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
             this.nb0.force[0] += this.force[0];
@@ -140,10 +140,13 @@ export class LiveSquare extends Square {
         }
 
     }
-
     squareFriction(refT, ref, idx, mult = .4) {
         if (refT) {
             this.speed[idx] -= mult * (this.speed[idx] - ref.speed[idx]);
         }
+    }
+    atmospherePhysics(box) {
+        this.speed[0] += this.nbAtm.airFlow[0];
+        this.speed[1] += this.nbAtm.airFlow[1];
     }
 }
