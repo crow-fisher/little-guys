@@ -19,7 +19,7 @@ export class LiveSquare extends Square {
         this.speed = [0, 0];
         this.speedTick = [0, 0]
         this.speedIncrement = [0, 0];
-        this.speedSide = [0, 0]
+        this.impulseSide = [0, 0]
     }
     update(box) {
         if (super.update(box)) {
@@ -69,10 +69,10 @@ export class LiveSquare extends Square {
         if (!nbt)
             return;
 
-        if (this.speedSide[idx] == 1) {
+        if (this.impulseSide[idx] == 1) {
             this.speed[idx] = Math.min(this.speed[idx], nb.speed[idx])
         }
-        if (this.speedSide[idx] == -1) {
+        if (this.impulseSide[idx] == -1) {
             this.speed[idx] = Math.max(this.speed[idx], nb.speed[idx])
         }
     }
@@ -80,10 +80,10 @@ export class LiveSquare extends Square {
     clampSpeedIncrementToNeighborDistance(nb, idx) {
         if (!nb || this.speed[idx] == 0)
             return;
-        if (this.speedSide[idx] == 1) {
+        if (this.impulseSide[idx] == 1) {
             this.speedIncrement[idx] = Math.min(this.speedIncrement[idx], ((nb.pos[idx] - this.pos[idx]) - 1) * .9);
         }
-        if (this.speedSide[idx] == -1) {
+        if (this.impulseSide[idx] == -1) {
             this.speedIncrement[idx] = Math.max(this.speedIncrement[idx], ((nb.pos[idx] - this.pos[idx]) + 1) * .9);
         }
     }
@@ -129,18 +129,18 @@ export class LiveSquare extends Square {
     }
 
     movementPrepare(box) {
-        this.speedSide[0] = side(this.speed[0]);
-        this.speedSide[1] = side(this.speed[1]);
+        this.impulseSide[0] = side(this.nb0t ? this.force[0] : this.speed[0]);
+        this.impulseSide[1] = side(this.nb1t ? this.force[1] : this.speed[1]);
 
-        this.nb0 = (this.speedSide[0] == 0) ? null : (this.speedSide[0] == 1 ? this.nbRightS : this.nbLeftS);
-        this.nb1 = (this.speedSide[1] == 0) ? null : (this.speedSide[1] == 1 ? this.nbBotS : this.nbTopS);
+        this.nb0 = (this.impulseSide[0] == 0) ? null : (this.impulseSide[0] == 1 ? this.nbRightS : this.nbLeftS);
+        this.nb1 = (this.impulseSide[1] == 0) ? null : (this.impulseSide[1] == 1 ? this.nbBotS : this.nbTopS);
 
         this.nb0t = false;
         this.nb1t = false;
-        if (this.nb0 && this.speedSide[0] != 0) {
+        if (this.nb0 && this.impulseSide[0] != 0) {
             this.nb0t = Math.abs(this.nb0.pos[0] - this.pos[0]) == 1;
         }
-        if (this.nb1 && this.speedSide[1] != 0) {
+        if (this.nb1 && this.impulseSide[1] != 0) {
             this.nb1t = Math.abs(this.nb1.pos[1] - this.pos[1]) == 1;
         }
 
@@ -158,12 +158,12 @@ export class LiveSquare extends Square {
         this.squareMovement(box);
     }
     squareImpulse(box) {
-        if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
+        if (this.nb0t && side(this.force[0]) == this.impulseSide[0]) {
             this.nb0.force[0] += this.force[0];
         } else {
             this.speed[0] += this.force[0]
         }
-        if (this.nb1t && side(this.force[1]) == this.speedSide[1]) {
+        if (this.nb1t && side(this.force[1]) == this.impulseSide[1]) {
             this.nb1.force[1] += this.force[1];
         } else {
             this.speed[1] += this.force[1]
