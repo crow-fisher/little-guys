@@ -18,6 +18,7 @@ export class LiveSquare extends Square {
         this.force = [0, 0];
         this.speed = [0, 0];
         this.speedTick = [0, 0]
+        this.speedIncrement = [0, 0];
         this.speedSide = [0, 0]
     }
     update(box) {
@@ -76,14 +77,14 @@ export class LiveSquare extends Square {
         }
     }
 
-    clampSpeedTickToNeighborDistance(nb, idx) {
+    clampSpeedIncrementToNeighborDistance(nb, idx) {
         if (!nb || this.speed[idx] == 0)
             return;
         if (this.speedSide[idx] == 1) {
-            this.speedTick[idx] = Math.min(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) - 1) * .9);
+            this.speedIncrement[idx] = Math.min(this.speedIncrement[idx], ((nb.pos[idx] - this.pos[idx]) - 1) * .9);
         }
         if (this.speedSide[idx] == -1) {
-            this.speedTick[idx] = Math.max(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) + 1) * .9);
+            this.speedIncrement[idx] = Math.max(this.speedIncrement[idx], ((nb.pos[idx] - this.pos[idx]) + 1) * .9);
         }
     }
     squareMovement(box) {
@@ -93,16 +94,22 @@ export class LiveSquare extends Square {
         if (getVec2LengthSquared(this.speed) == 0)
             return;
 
-        multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
+        multiplyVectorByScalarDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick);
 
-        this.clampSpeedTickToNeighborDistance(this.nb0, 0);
-        this.clampSpeedTickToNeighborDistance(this.nb1, 1);
+        this._speedLen = getVec2Length(this.speedTick);
 
-        this.moveSquare(box);
+        for (let i = 0; i < this._speedLen; i++) {
+            this._speedApplied = ((i + 1) < this._speedLen ? 1 : (this._speedLen % 1)) / this._speedLen;
+            multiplyVectorByScalarDest(this.speedTick, this._speedApplied, this.speedIncrement);
+
+            this.clampSpeedIncrementToNeighborDistance(this.nb0, 0);
+            this.clampSpeedIncrementToNeighborDistance(this.nb1, 1);
+            box = this.moveSquare(box);
+        }
     }
 
     moveSquare(box) {
-        addVec2(this.pos, this.speedTick);
+        addVec2(this.pos, this.speedIncrement);
         this.next = box.plane.getBox(...this.pos, true);
         switch (box.plane.move(this, box, this.next)) {
             case 3:
@@ -111,12 +118,13 @@ export class LiveSquare extends Square {
                 this.nbRight = this.next.nbRight(true)
                 this.nbBot = this.next.nbBot(true)
                 this.nbTop = this.next.nbTop(true)
-                return;
+                this.movementPrepare(box);
+                return this.next;
             case 0:
-                addVec2(this.pos, this.speedTick, -1);
+                addVec2(this.pos, this.speedIncrement, -1);
             case -1: // returned if 'this.next' == 'box'
             default:
-                return;
+                return box;
         }
     }
 
