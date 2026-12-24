@@ -6,7 +6,7 @@ import { addFFVec2Dest, addFFVec2DestMult, addVec2, addVec2Dest, addVectors, cop
 import { PID_LIVE_SQUARE, PID_SOIL_LIVE_SQUARE, PID_WATER_LIVE_SQUARE } from "../../const/squarePID.js";
 import { Square } from "./Square.js";
 
-const G = .000002;
+const G = .0002;
 
 export class LiveSquare extends Square {
     constructor(posX, posY) {
@@ -64,6 +64,18 @@ export class LiveSquare extends Square {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColor, box.lighting, this.renderColorRgb), this.opacity);
     }
 
+    clampSpeedToTouchingNeighbor(nb, nbt, idx) {
+        if (!nbt)
+            return;
+
+        if (this.speedSide[idx] == 1) {
+            this.speed[idx] = Math.min(this.speed[idx], nb.speed[idx])
+        }
+        if (this.speedSide[idx] == -1) {
+            this.speed[idx] = Math.max(this.speed[idx], nb.speed[idx])
+        }
+    }
+
     clampSpeedTickToNeighborDistance(nb, idx) {
         if (!nb || this.speed[idx] == 0)
             return;
@@ -75,6 +87,12 @@ export class LiveSquare extends Square {
         }
     }
     squareMovement(box) {
+        this.clampSpeedToTouchingNeighbor(this.nb0, this.nb0t, 0);
+        this.clampSpeedToTouchingNeighbor(this.nb1, this.nb1t, 1);
+
+        if (getVec2LengthSquared(this.speed) == 0)
+            return;
+
         multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
 
         this.clampSpeedTickToNeighborDistance(this.nb0, 0);
@@ -142,6 +160,8 @@ export class LiveSquare extends Square {
         } else {
             this.speed[1] += this.force[1]
         }
+        this.force[0] = 0;
+        this.force[1] = 0;
 
     }
     squareFriction(refT, ref, idx, mult = .4) {
@@ -150,7 +170,7 @@ export class LiveSquare extends Square {
         }
     }
     atmospherePhysics(box) {
-        this.speed[0] += this.nbAtm.airFlow[0];
-        this.speed[1] += this.nbAtm.airFlow[1];
+        this.force[0] += this.nbAtm.airFlow[0];
+        this.force[1] += this.nbAtm.airFlow[1];
     }
 }

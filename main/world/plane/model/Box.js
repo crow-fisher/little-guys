@@ -23,7 +23,7 @@ export class Box {
         this.plfrSquare = 0;
         this.lastTouched = Date.now();
 
-        this.airPressureReturnRate = 0.98;
+        this.airPressureReturnRate = 0.7;
         this.airPressure = 1;
         this.airFlow = [0, 0];
 
