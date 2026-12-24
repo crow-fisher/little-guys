@@ -136,7 +136,7 @@ export class PlaneManager extends RuntimeComponent {
         }
     }
     airBrush(box) {
-        box.airPressure += .1;
+        box.airPressure += processRangeToOne(this.mcc.brush.brushStrength);
     }
     liveBrush(box) {
         if (box == null) {

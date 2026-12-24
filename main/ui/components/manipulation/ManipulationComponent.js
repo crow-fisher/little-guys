@@ -28,7 +28,7 @@ export class ManipulationComponent extends Component {
 
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), "UI_CENTER", () => this.uiManager.getColorInactive(1.4), .75, "brush strength"))
         this.container.addElement(new SliderGradientBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH3(), () => this.gcoBrush().brushStrength, (v) => this.gcoBrush().brushStrength = v,
-            -1000, 100, 150, 0.2));
+            -100, -1, 150, 0.2));
         let rowActivePlane = new Container(0);
         this.container.addElement(rowActivePlane);
         rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",

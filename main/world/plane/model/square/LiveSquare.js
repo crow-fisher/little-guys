@@ -174,7 +174,9 @@ export class LiveSquare extends Square {
     }
     squareFriction(refT, ref, idx, mult = .4) {
         if (refT) {
-            this.speed[idx] -= mult * (this.speed[idx] - ref.speed[idx]);
+            this._t1 = mult * (this.speed[idx] - ref.speed[idx]);
+            this.speed[idx] -= this._t1;
+            ref.force[idx] += this._t1;
         }
     }
     atmospherePhysics(box) {
