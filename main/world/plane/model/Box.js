@@ -16,7 +16,8 @@ export class Box {
         this.lightingSource = new Map();
         this.lightingSourcePrev = new Map();
         this.lightingSourceDelt = new Map();
-        this.lighting = [.1, .1, .1];
+        // this.lighting = [.1, .1, .1];
+        this.lighting = [1, 1, 1];
         this.squares = new Map();
         this.lfrSquare = 0;
         this.plfrSquare = 0;

@@ -37,11 +37,11 @@ export class LiveSquare extends Square {
         if (box.plane.planeManager.mainManager.timeManager.curDate == this.lnt)
             return;
 
-        this.nbAtm = box.nbAtm();
-        this.nbLeft = box.nbLeft(true)
-        this.nbRight = box.nbRight(true)
-        this.nbBot = box.nbBot(true)
-        this.nbTop = box.nbTop(true)
+        this.nbAtm = this.nbAtm ?? box.nbAtm();
+        this.nbLeft = this.nbLeft ?? box.nbLeft(true)
+        this.nbRight = this.nbRight ?? box.nbRight(true)
+        this.nbBot = this.nbBot ?? box.nbBot(true)
+        this.nbTop = this.nbTop ?? box.nbTop(true)
 
         this.nbCentW = box.squares.get(PID_WATER_LIVE_SQUARE);
         this.nbLeftW = this.nbLeft?.squares.get(PID_WATER_LIVE_SQUARE);
@@ -64,38 +64,42 @@ export class LiveSquare extends Square {
         this.renderColor = rgbToRgba(...multiplyVectorsDest(this.materialColor, box.lighting, this.renderColorRgb), this.opacity);
     }
 
-    movementNb(nb, idx) {
+    clampSpeedTickToNeighborDistance(nb, idx) {
         if (!nb || this.speed[idx] == 0)
             return;
-
         if (this.speedSide[idx] == 1) {
             this.speedTick[idx] = Math.min(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) - 1) * .9);
-            if ((nb.pos[idx] - (this.pos[idx] + this.speedTick[idx])) == 1) {
-                this.speed[idx] = nb.speed[idx];
-            }
         }
-
         if (this.speedSide[idx] == -1) {
             this.speedTick[idx] = Math.max(this.speedTick[idx], ((nb.pos[idx] - this.pos[idx]) + 1) * .9);
-            if (((this.pos[idx] + this.speedTick[idx]) - nb.pos[idx]) == 1) {
-                this.speed[idx] = nb.speed[idx];
-            }
         }
     }
     squareMovement(box) {
-
         multiplyVectorByScalarClampDest(this.speed, box.plane.planeManager.mainManager.timeManager.dt, this.speedTick, -1);
 
-        this.movementNb(this.nb0, 0);
-        this.movementNb(this.nb1, 1);
+        this.clampSpeedTickToNeighborDistance(this.nb0, 0);
+        this.clampSpeedTickToNeighborDistance(this.nb1, 1);
 
+        this.moveSquare(box);
+    }
+
+    moveSquare(box) {
         addVec2(this.pos, this.speedTick);
-
         this.next = box.plane.getBox(...this.pos, true);
-        if (!box.plane.move(this, box, this.next)) {
-            addVec2(this.pos, this.speedTick, -1);
+        switch (box.plane.move(this, box, this.next)) {
+            case 3:
+                this.nbAtm = this.next.nbAtm()
+                this.nbLeft = this.next.nbLeft(true)
+                this.nbRight = this.next.nbRight(true)
+                this.nbBot = this.next.nbBot(true)
+                this.nbTop = this.next.nbTop(true)
+                return;
+            case 0:
+                addVec2(this.pos, this.speedTick, -1);
+            case -1: // returned if 'this.next' == 'box'
+            default:
+                return;
         }
-
     }
 
     movementPrepare(box) {

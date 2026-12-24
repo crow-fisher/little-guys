@@ -14,7 +14,7 @@ export class Plane {
         this.dirtyBoxes = new Set();
         this.atmScale = 4;
 
-        this.initPlaneLightEmitters();
+        // this.initPlaneLightEmitters();
     }
 
     updateLightEmitters() {
@@ -44,28 +44,33 @@ export class Plane {
     add(square, toBox) {
         if (!this.isBoxOnScreen(toBox)) {
             square.destroy();
-            return true;
+            return 1;
         }
         if (toBox.squares.get(square.pid) == null) {
             toBox.squares.set(square.pid, square);
             toBox.lfrSquare += square.lfr;
             this.tickBoxes.add(toBox);
             this.dirtyBoxes.add(toBox);
-            return true;
+            return 1;
         }
+        return 0
     }
     delete(square, fromBox) {
         if (fromBox.squares.get(square.pid)) {
             fromBox.squares.delete(square.pid);
             fromBox.lfrSquare -= square.lfr;
-            return true;
+            return 2;
         }
+        return 0;
     }
     move(square, fromBox, toBox) {
         if (fromBox == toBox) {
-            return true;
+            return -1;
         }
-        return this.add(square, toBox) && this.delete(square, fromBox);
+        this._t1 = this.add(square, toBox);
+        if (this._t1 == 0) 
+            return this._t1;
+        return this._t1 | this.delete(square, fromBox);
     }
 
     getBox(px, py, create = false) {
