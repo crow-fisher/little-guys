@@ -24,8 +24,8 @@ export class LiveSquare extends Square {
     update(box) {
         if (super.update(box)) {
             this.processNeighbors(box);
-            this.atmospherePhysics(box);
             this.movementPhysics(box);
+            this.atmospherePhysics(box);
         }
     }
     render(planeManager, box) {
@@ -154,8 +154,8 @@ export class LiveSquare extends Square {
         this.squareFriction(this.nb1t, this.nb1, 0);
         this.squareFriction(this.nb0t, this.nb0, 1);
         this.movementPrepare(box);
-        this.squareMovement(box);
         this.squareImpulse(box);
+        this.squareMovement(box);
     }
     squareImpulse(box) {
         if (this.nb0t && side(this.force[0]) == this.speedSide[0]) {
