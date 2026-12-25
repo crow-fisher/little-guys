@@ -135,7 +135,12 @@ export class Box {
             this.airPressure = this._t1;
             nb.airPressure = this._t1;
         }
+    }
 
+    align(alignFunc) {
+        this.squares.get(PID_LIVE_SQUARE)?.align(alignFunc);
+        this.squares.get(PID_SOIL_LIVE_SQUARE)?.align(alignFunc);
+        this.squares.get(PID_WATER_LIVE_SQUARE)?.align(alignFunc);
     }
 
 }

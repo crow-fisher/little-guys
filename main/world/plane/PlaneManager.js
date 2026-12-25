@@ -41,6 +41,7 @@ export class PlaneManager extends RuntimeComponent {
         this.mcc = this.uiManager.manipulationComponent.config();
         this.prepareBrushes();
         this.clickRoutine();
+        this.flagRoutine();
         this.staticPlanes.forEach((plane) => plane.update());
         this.livePlanes.forEach((plane) => plane.update());
     }
@@ -226,6 +227,25 @@ export class PlaneManager extends RuntimeComponent {
                 this.brush(this.activePlane().getBox(this._sx, this._sy, true));
             }
         }
+    }
+
+    alignSquares(alignFunc) {
+        this.activePlane().tickBoxes.forEach((tb) => tb.align(alignFunc));
+    }
+
+    flagRoutine() {
+        switch (this.mcc.flags.align) {
+            case 1:
+                this.alignSquares(Math.round);
+                break;
+            case 2:
+                this.alignSquares(Math.ceil);
+                break;  
+            default:
+                break;
+        }
+        
+        this.mcc.flags.align = null;
     }
 
 }

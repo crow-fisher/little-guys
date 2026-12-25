@@ -70,6 +70,18 @@ export class ManipulationComponent extends Component {
         let materialCC = new ConditionalContainer(1, () => this.gcoLive().mode == 0)
 
         this.liveCC.addElement(materialCC);
+
+        let rowAlign = new Container(0);
+        this.liveCC.addElement(rowAlign);
+
+        rowAlign.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
+            () => this.gcoFlags().align == 1, (v) => this.gcoFlags().align = 1,
+            "center", () => "#2a615a", () => "#bbd3d0"));
+
+        rowAlign.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
+            () => this.gcoFlags().align == 2,  (v) => this.gcoFlags().align = 2, 
+            "right", () => "#2a615a", () => "#bbd3d0")); 
+
         let rowLiveMaterial = new Container(0);
         materialCC.addElement(rowLiveMaterial);
         rowLiveMaterial.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
@@ -143,6 +155,9 @@ export class ManipulationComponent extends Component {
     gcoLive() {
         return this.config().live;
     }
+    gcoFlags() {
+        return this.config().flags;
+    }
 
     setOpacity(a) {
         this.gcoColorConfig().a = a;
@@ -155,7 +170,7 @@ export class ManipulationComponent extends Component {
     }
 
     getDefaultConfig() {
-        return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":4.700854700854701,"brushStrength":-92.1025641025641},"static":{},"live":{"mode":4,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":40.028490028490026,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":149,"offsetY":62,"sizeX":351,"sizeY":886}}
+        return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":4.700854700854701,"brushStrength":-92.1025641025641},"static":{},"live":{"mode":4,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":40.028490028490026,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":149,"offsetY":62,"sizeX":351,"sizeY":886}, "flags": {"align": null}}
 
         return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":0.6493506493506493,"brushStrength":-20},"static":{},"live":{"mode":0,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":0,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":119,"offsetY":55,"sizeX":382,"sizeY":882}}
         return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":0.6493506493506493,"brushStrength":-20},"static":{},"live":{"mode":3,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":0,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":136,"offsetY":57,"sizeX":382,"sizeY":882}}

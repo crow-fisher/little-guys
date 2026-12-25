@@ -15,6 +15,11 @@ export class Square {
         this.lastTick = Date.now();
     }
 
+    align(alignFunc) {
+        this.pos[0] = alignFunc(this.pos[0]);
+        this.pos[1] = alignFunc(this.pos[1]);
+    }
+
     destroy() {
     }
 

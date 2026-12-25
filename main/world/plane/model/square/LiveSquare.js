@@ -172,7 +172,7 @@ export class LiveSquare extends Square {
         this.force[1] = 0;
 
     }
-    squareFriction(refT, ref, idx, mult = .4) {
+    squareFriction(refT, ref, idx, mult = .8) {
         if (refT) {
             this._t1 = mult * (this.speed[idx] - ref.speed[idx]);
             this.speed[idx] -= this._t1;
