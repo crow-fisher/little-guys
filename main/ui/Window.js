@@ -37,7 +37,7 @@ export class Window {
         return this.component.uiManager.getBaseUISize();
     }
 
-    isPointWithinBounds(p) {
+    isPointWithinBounds(p) {    
         return p.x > (this.component.gcvOffsetX() - this._leftSize) && p.x < (this.component.gcvOffsetX() + this.component.gcvSizeX() - this._rightSize) &&
             p.y > (this.component.gcvOffsetY() + this._topSize) && p.y < (this.component.gcvOffsetY() + this.component.gcvSizeY() - this._bottomSize)
     }
@@ -49,7 +49,7 @@ export class Window {
     }
 
     renderWindowBorderLeft(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(1, b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY(),
@@ -74,7 +74,7 @@ export class Window {
         }
     }
     renderWindowBorderRight(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(1, b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX() + this.component.gcvSizeX() - this._rightSize,
             this.component.gcvOffsetY(),
@@ -100,7 +100,7 @@ export class Window {
         }
     }
     renderWindowBorderTop(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(1, b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY(),
@@ -126,7 +126,7 @@ export class Window {
 
     }
     renderWindowBorderBottom(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(1, b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY() + this.component.gcvSizeY() - this._bottomSize,
@@ -236,7 +236,7 @@ export class Window {
     }
 
     renderWindowFrame() {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(0.5);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(0.1, 0.2);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(), this.component.gcvOffsetY(),
             this.component.gcvSizeX(), this.component.gcvSizeY());

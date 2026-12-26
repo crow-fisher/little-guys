@@ -49,16 +49,16 @@ export class UIManager extends RuntimeComponent {
         this.components.filter((c) => c.activeFunc()).forEach((component) => component.render());
     }
 
-    getColorNeutral(b=1) {
-        return hsvToHex(26, .51, .46 * Math.abs(b));
+    getColorNeutral(sM=1, vM=1) {
+        return hsvToHex(26, .51 * Math.abs(sM), .46 * Math.abs(vM));
     }
 
-    getColorActive(b=1) {
-        return hsvToHex(36, .81, .37 * Math.abs(b));
+    getColorActive(sM=1, vM=1) {
+        return hsvToHex(36, .81 * Math.abs(sM), .37 * Math.abs(vM));
     }
 
-    getColorInactive(b=1) {
-        return hsvToHex(24, .29, .29 * Math.abs(b));
+    getColorInactive(sM=1, vM=1) {
+        return hsvToHex(24, .29 * Math.abs(sM), .29 * Math.abs(vM));
     }
 
     getBaseUISize() {
