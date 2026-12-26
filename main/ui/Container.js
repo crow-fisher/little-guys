@@ -21,8 +21,8 @@ export class Container {
         let curX = startX;
         let curY = startY;
 
-        this.endX = 0;
-        this.endY = 0;
+        this.endX = startX;
+        this.endY = startY;
 
         this.elements.forEach((el) => {
             let elSize = el.size()

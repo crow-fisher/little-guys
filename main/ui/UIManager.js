@@ -4,6 +4,7 @@ import { TopBarComponent } from "./topbar/TopBarComponent.js";
 import { hsvToHex } from "../color/color.js";
 import { ManipulationComponent } from "./components/manipulation/ManipulationComponent.js";
 import { TOPBAR_ASTRONOMY, TOPBAR_BLOCK } from "./topbar/topBarEnum.js";
+import { LayerComponent } from "./components/layer/LayerComponent.js";
 
 export class UIManager extends RuntimeComponent {
     constructor() {
@@ -15,8 +16,10 @@ export class UIManager extends RuntimeComponent {
         this.topBarComponent = new TopBarComponent(this);
         this.astronomyAtlasComponent = new AstronomyAtlasComponent(this, () => this.topbarConfig[TOPBAR_ASTRONOMY])
         this.manipulationComponent = new ManipulationComponent(this, () => this.topbarConfig[TOPBAR_BLOCK]);
+        this.layerComponent = new LayerComponent(this, () => this.topbarConfig[TOPBAR_BLOCK]);
 
-        this.components = [this.topBarComponent, this.astronomyAtlasComponent, this.manipulationComponent];
+        this.components = [this.topBarComponent, this.astronomyAtlasComponent, this.manipulationComponent, this.layerComponent];
+        // this.components = [this.topBarComponent, this.layerComponent];
 
         this.subtreeElements = [
         ]

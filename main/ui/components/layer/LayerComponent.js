@@ -1,0 +1,40 @@
+import { Component } from "../../Component.js";
+import { Container } from "../../Container.js";
+import { ButtonToggle } from "../../elements/ButtonToggle.js";
+import { TextBackground } from "../../elements/TextBackground.js";
+
+export class LayerComponent extends Component {
+    constructor(uiManager, activeFunc) {
+        super(uiManager, activeFunc);
+        this.name = "LayerComponent";
+        this.configInit();
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr2(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .6), .75, ""));
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, 1), .75, "layer"));
+        this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr2(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .8), .75, ""));
+
+        this.layerElementsContainer = new Container(1);
+        this.container.addElement(this.layerElementsContainer);
+
+        let addLayerButtonsRow = new Container(0);
+        this.container.addElement(addLayerButtonsRow);
+        addLayerButtonsRow.addElement(new ButtonToggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
+            () => this.gcoFlags(), "static",
+            "static", () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
+
+        addLayerButtonsRow.addElement(new ButtonToggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
+            () => this.gcoFlags(), "live",
+            "live", () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
+    }
+
+    gcoFlags() {
+        return this.config().flags;
+    }
+
+    update() {
+        super.update();
+    }
+
+    getDefaultConfig() {
+        return { "offsetScale": { "offsetX": 16, "offsetY": 34, "sizeX": 408, "sizeY": 390 }, "flags": {"static": 0, "live": 0}}
+    }
+}
