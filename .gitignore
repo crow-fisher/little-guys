@@ -16,5 +16,6 @@ node_modules/
 node_modules/*
 package*.json
 *.svg
-
+2026*.png
+2027*.png
 madge.txt

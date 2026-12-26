@@ -49,7 +49,7 @@ export class Window {
     }
 
     renderWindowBorderLeft(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY(),
@@ -74,7 +74,7 @@ export class Window {
         }
     }
     renderWindowBorderRight(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX() + this.component.gcvSizeX() - this._rightSize,
             this.component.gcvOffsetY(),
@@ -100,7 +100,7 @@ export class Window {
         }
     }
     renderWindowBorderTop(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY(),
@@ -126,7 +126,7 @@ export class Window {
 
     }
     renderWindowBorderBottom(b) {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(b);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(b);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(),
             this.component.gcvOffsetY() + this.component.gcvSizeY() - this._bottomSize,
@@ -169,66 +169,17 @@ export class Window {
         this._bottomSize = !this._bottomBorder ? 0 : this._borderSize * (invlerp(this._heightCenter, this.component.uiManager.getHeight(), this.component.gcvOffsetY() + this.component.gcvSizeY()));
 
         if (this._leftBorder) {
-            this.renderWindowBorderLeft(.8);
+            this.renderWindowBorderLeft(this._leftSize / this._borderSize);
         }
         else if (this._rightBorder) {
-            this.renderWindowBorderRight(.9);
+            this.renderWindowBorderRight(this._rightSize / this._borderSize);
         }
         if (this._topBorder) {
-            this.renderWindowBorderTop(.7);
+            this.renderWindowBorderTop(this._topSize / this._borderSize);
         }
         else if (this._bottomBorder) {
-            this.renderWindowBorderBottom(1.2);
+            this.renderWindowBorderBottom(this._bottomSize / this._borderSize);
         }
-        return;
-
-
-        let size = this.component.uiManager.getBaseUISize() * 4;
-        let py = this.component.gcvOffsetY() + this.component.gcvSizeY();
-        let my = this.component.uiManager.getHeight() * 1.5;
-
-        let yFactor = ((my - py) / my);
-        let sizeYProcessed = size * yFactor;
-
-        let px = this.component.gcvOffsetX() + this.component.gcvSizeX();
-        let mx = this.component.uiManager.getWidth() * 1.5;
-        let xFactor = (((mx - px) / mx));
-        let sizeXProcessed = size * xFactor;
-
-
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(.95);
-
-        // bottom rectangle
-        this.component.uiManager.getContext().fillRect(
-            this.component.gcvOffsetX(),
-            this.component.gcvOffsetY() + this.component.gcvSizeY(),
-            this.component.gcvSizeX(),
-            sizeYProcessed
-        );
-        // bottom triangle
-        this.component.uiManager.getContext().beginPath();
-        this.component.uiManager.getContext().moveTo(this.component.gcvOffsetX() + this.component.gcvSizeX(), this.component.gcvOffsetY() + this.component.gcvSizeY());
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX() + sizeXProcessed, this.component.gcvOffsetY() + this.component.gcvSizeY() + sizeYProcessed);
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX(), this.component.gcvOffsetY() + this.component.gcvSizeY() + sizeYProcessed);
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX(), this.component.gcvOffsetY() + this.component.gcvSizeY());
-        this.component.uiManager.getContext().closePath();
-        this.component.uiManager.getContext().fill();
-
-        // right side
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive((.83 - (xFactor * 0.1)));
-        this.component.uiManager.getContext().fillRect(
-            this.component.gcvOffsetX() + this.component.gcvSizeX(),
-            this.component.gcvOffsetY(),
-            sizeXProcessed,
-            this.component.gcvSizeY()
-        );
-        this.component.uiManager.getContext().beginPath();
-        this.component.uiManager.getContext().moveTo(this.component.gcvOffsetX() + this.component.gcvSizeX(), this.component.gcvOffsetY() + this.component.gcvSizeY());
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX() + sizeXProcessed, this.component.gcvOffsetY() + this.component.gcvSizeY() + sizeYProcessed);
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX() + sizeXProcessed, this.component.gcvOffsetY() + this.component.gcvSizeY());
-        this.component.uiManager.getContext().lineTo(this.component.gcvOffsetX() + this.component.gcvSizeX(), this.component.gcvOffsetY() + this.component.gcvSizeY());
-        this.component.uiManager.getContext().closePath();
-        this.component.uiManager.getContext().fill();
     }
 
     userDraggingRoutine() {
@@ -285,7 +236,7 @@ export class Window {
     }
 
     renderWindowFrame() {
-        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorInactive(0.5);
+        this.component.uiManager.getContext().fillStyle = this.component.uiManager.getColorNeutral(0.5);
         this.component.uiManager.getContext().fillRect(
             this.component.gcvOffsetX(), this.component.gcvOffsetY(),
             this.component.gcvSizeX(), this.component.gcvSizeY());

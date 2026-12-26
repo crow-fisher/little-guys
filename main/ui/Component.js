@@ -97,8 +97,17 @@ export class Component {
     ggvdH3() {
         return this.ggvUISize() * 2.5;
     }
+    ggvdH4() {
+        return this.ggvUISize() * 2;
+    }
+    ggvdH5() {
+        return this.ggvUISize() * 1.5;
+    }
     ggvdBr() {
         return this.ggvUISize() * 1;
+    }
+    ggvdBr2() {
+        return this.ggvUISize() * 0.5;
     }
     // "gcvd" == "get config value derivative"
     gcvdHalfX() {
