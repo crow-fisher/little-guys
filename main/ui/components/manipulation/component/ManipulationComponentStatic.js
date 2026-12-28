@@ -16,7 +16,7 @@ export function populateManipulationComponentStaticContainer(mc, staticContainer
     staticContainer.addElement(new SliderGradientBackground(mc.window, () => mc.gcvSizeX(), () => mc.ggvdH3(), () => mc.gcoColorConfig().a, (a) => mc.setOpacity(clamp(a)),
         -.1, 1.1, 150, 0.2));
 
-    mc.container.addElement(new TextBackground(mc.window, () => mc.gcvSizeX(), () => mc.ggvdH2(), "UI_CENTER", () => mc.uiManager.getColorNeutral(1, 1), .75, "brush mode"));
+    staticContainer.addElement(new TextBackground(mc.window, () => mc.gcvSizeX(), () => mc.ggvdH2(), "UI_CENTER", () => mc.uiManager.getColorNeutral(1, 1), .75, "brush mode"));
     staticContainer.addElement(new Toggle(mc.window, () => mc.gcvdHalfX(), () => mc.ggvdH1(), "UI_CENTER",
         () => mc.gcoStatic().brushMode == 0, (v) => mc.gcoStatic().brushMode = 0,
         "brush", () => "#2a615a", () => "#bbd3d0"));
