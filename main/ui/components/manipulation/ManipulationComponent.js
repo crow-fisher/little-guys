@@ -146,5 +146,6 @@ export class ManipulationComponent extends Component {
     }
 
     getDefaultConfig() {
-        return {"colorConfig":{"h":0,"s":0.5,"v":0.5,"a":1,"colorHistory":[],"rgbaArr":[127,127,127,1]},"brush":{"brushSize":4.700854700854701,"brushStrength":-92.1025641025641},"static":{},"live":{"mode":4,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":40.028490028490026,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":439,"offsetY":33,"sizeX":351,"sizeY":886},"flags":{"align":null}}    }
+        return {"colorConfig":{"h":-101.17170408233744,"s":0.8265669515669515,"v":0.8315527065527065,"a":1,"colorHistory":[],"rgbaArr":[91.77641644086061,36.77577381169798,212.04594017094016,1]},"brush":{"brushSize":4.700854700854701,"brushStrength":-92.1025641025641},"static":{"brushMode":1},"live":{"mode":4,"visibilityMask":3,"lightConfig":{},"materialConfig":{"type":1,"sand":0.33,"silt":0.33,"clay":0.34,"randFactor":0.4,"waterContainment":-3,"offsetHue":40.028490028490026,"offsetSaturation":0,"offsetValue":0}},"plane":{"active":1,"staticIdx":0,"liveIdx":0},"default":{},"offsetScale":{"offsetX":438,"offsetY":34,"sizeX":351,"sizeY":886},"flags":{"align":null}}
+    }
 }

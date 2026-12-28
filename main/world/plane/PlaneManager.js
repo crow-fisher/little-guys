@@ -102,7 +102,7 @@ export class PlaneManager extends RuntimeComponent {
         this._sbColor = this.mcc.colorConfig.rgbaArr;
         this._sbColorNewSquare = structuredClone(this.mcc.colorConfig.rgbaArr);
 
-        if (this.mcc.static.replaceMode == 0) {
+        if (this.mcc.static.brushMode == 0) {
             this._sbColorNewSquare[3] = 0;
         }
     }
@@ -111,19 +111,22 @@ export class PlaneManager extends RuntimeComponent {
         if (this.mouseManager.isButtonPressed(0))
             box.squares.set(PID_STATIC_SQUARE, box.squares.get(PID_STATIC_SQUARE) ?? new StaticSquare(this._sxc, this._syc, this._sbColorNewSquare));
 
-        if (box.squares.get(PID_STATIC_SQUARE) && this.mouseManager.isButtonPressed(2)) {
-            box.squares.get(PID_STATIC_SQUARE).materialColor[3] -= processRangeToOne(this.mcc.brush.brushStrength * 1);
-            if (this.mcc.brush.brushStrength > 80 || box.squares.get(PID_STATIC_SQUARE).renderColor[3] < 0) {
+        if (this.mouseManager.isButtonPressed(2) && box.squares.has(PID_STATIC_SQUARE)) {
+            if (this.mcc.static.brushMode == 1) {
                 box.squares.delete(PID_STATIC_SQUARE);
-                return;
+            } else {
+                box.squares.get(PID_STATIC_SQUARE).materialColor[3] -= processRangeToOne(this.mcc.brush.brushStrength * 1);
+                if (this.mcc.brush.brushStrength > 80 || box.squares.get(PID_STATIC_SQUARE).materialColor[3] < 0) {
+                    box.squares.delete(PID_STATIC_SQUARE);
+                    return;
+                }
             }
-        }
-        if (this.mcc.static.replaceMode == 0 && this.mouseManager.isButtonPressed(0)) {
+        } else if (this.mouseManager.isButtonPressed(0) && this.mcc.static.brushMode == 0) {
             let fv = clamp(processRangeToOne(this.mcc.brush.brushStrength * 1));
             multiplyVectorByScalar(box.squares.get(PID_STATIC_SQUARE).materialColor, (1 - fv), 4);
             addVec4Mult(box.squares.get(PID_STATIC_SQUARE).materialColor, this._sbColor, fv);
-
         }
+
         box.squares.get(PID_STATIC_SQUARE)?.updateColor();
 
 
