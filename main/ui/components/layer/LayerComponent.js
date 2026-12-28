@@ -2,6 +2,7 @@ import { Component } from "../../Component.js";
 import { Container } from "../../Container.js";
 import { ButtonToggle } from "../../elements/ButtonToggle.js";
 import { TextBackground } from "../../elements/TextBackground.js";
+import { Toggle } from "../../elements/Toggle.js";
 
 export class LayerComponent extends Component {
     constructor(uiManager, activeFunc) {
@@ -49,7 +50,8 @@ export class LayerComponent extends Component {
 
     populateLayerElementContainer(plane, container) {
         container.elements.length = 0;
-        container.elements.push(new TextBackground(this.window,() => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .6), .75, "" + plane.pid))
+        container.elements.push(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", 
+        () => this.planeManager.curPlane == plane.pid,() => this.planeManager.curPlane = plane.pid, plane.pid, () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
     }
 
 
