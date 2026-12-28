@@ -15,9 +15,10 @@ export class PlaneManager extends RuntimeComponent {
     constructor(blockManager) {
         super();
         this.blockManager = blockManager;
-        this.staticPlanes = [];
-        this.livePlanes = [];
-        this.planes = [null, this.staticPlanes, this.livePlanes];
+        this.pid = 0; // an incremental 'plane id' assigned to child planes
+        this.curPlane = -1; // the 'current' plane the user is working on
+        this.planes = []; 
+
     }
 
     di(mainManager) {
@@ -31,24 +32,28 @@ export class PlaneManager extends RuntimeComponent {
 
     postConstruct() {
         this.lightSourceId = 0;
-
         this.clickTime = 0;
         this.clickPoints = [];
         this.clickIdx = -1;
     }
 
+    addPlaneAtPosition(idx=0) {
+        this.planes.splice(idx, 0, new Plane(this, this.pid++));
+    }
+    
     update() {
+        if (this.curPlane == -1) 
+            return;
+
         this.mcc = this.uiManager.manipulationComponent.config();
         this.prepareBrushes();
         this.clickRoutine();
         this.flagRoutine();
-        this.staticPlanes.forEach((plane) => plane.update());
-        this.livePlanes.forEach((plane) => plane.update());
+        this.planes.forEach((plane) => plane.update());
     }
 
     render() {
-        this.staticPlanes.forEach((plane) => plane.render());
-        this.livePlanes.forEach((plane) => plane.render());
+        this.planes.forEach((plane) => plane.render());
     }
 
     clickRoutine() {
@@ -72,15 +77,8 @@ export class PlaneManager extends RuntimeComponent {
         }
     }
 
-    activePlane() {
-        if (this.mcc.plane.active == 0) {
-            this.staticPlanes[this.mcc.plane.staticIdx] = this.staticPlanes[this.mcc.plane.staticIdx] ?? new Plane(this);
-            return this.staticPlanes[this.mcc.plane.staticIdx];
-        }
-        if (this.mcc.plane.active == 1) {
-            this.livePlanes[this.mcc.plane.liveIdx] = this.livePlanes[this.mcc.plane.liveIdx] ?? new Plane(this);
-            return this.livePlanes[this.mcc.plane.liveIdx];
-        }
+    activePlane() { 
+        return this.planes[this.curPlane];
     }
 
     brush(box) {
@@ -244,7 +242,6 @@ export class PlaneManager extends RuntimeComponent {
             default:
                 break;
         }
-        
         this.mcc.flags.align = null;
     }
 

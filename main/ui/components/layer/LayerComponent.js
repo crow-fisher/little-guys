@@ -25,6 +25,11 @@ export class LayerComponent extends Component {
             () => this.gcoFlags(), "live",
             "live", () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
     }
+    
+    di(mainManager) {
+        super.di(mainManager);
+        this.planeManager = mainManager.planeManager;
+    }
 
     gcoFlags() {
         return this.config().flags;
@@ -32,7 +37,19 @@ export class LayerComponent extends Component {
 
     update() {
         super.update();
+        for (let i = 0; i < this.planeManager.planes.length; i++) {
+            let plane = this.planeManager.planes[i];
+            if (plane.pid != this.layerElementsContainer[0].pid) {
+                this.layerElementsContainer[i] = new Container(0);
+                this.populateLayerElementContainer(plane, this.layerElementsContainer[i]); 
+            }
+        }
     }
+
+    populateLayerElementContainer(plane, container) {
+        // fuckin something
+    }
+
 
     getDefaultConfig() {
         return { "offsetScale": { "offsetX": 16, "offsetY": 34, "sizeX": 408, "sizeY": 390 }, "flags": {"static": 0, "live": 0}}

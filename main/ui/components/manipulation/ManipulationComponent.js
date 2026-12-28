@@ -24,20 +24,10 @@ export class ManipulationComponent extends Component {
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, 1), .75, "manipulation"))
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr2(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .8), .75, ""))
 
-        let rowActivePlane = new Container(0);
-        this.container.addElement(rowActivePlane);
-        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
-            () => this.gcoPlane().active == 0, (v) => this.gcoPlane().active = 0,
-            "static", () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
-
-        rowActivePlane.addElement(new Toggle(this.window, () => this.gcvdHalfX(), () => this.ggvdH1(), "UI_CENTER",
-            () => this.gcoPlane().active == 1, (v) => this.gcoPlane().active = 1,
-            "live", () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
-
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr2(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .5), .75, ""))
 
-        this.staticCC = new ConditionalContainer(1, () => this.gcoPlane().active == 0);
-        this.liveCC = new ConditionalContainer(1, () => this.gcoPlane().active == 1);
+        this.staticCC = new ConditionalContainer(1, () => true);
+        this.liveCC = new ConditionalContainer(1, () => true);
         this.container.addElement(this.staticCC);
         this.container.addElement(this.liveCC);
 

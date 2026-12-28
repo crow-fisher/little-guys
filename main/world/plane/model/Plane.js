@@ -4,10 +4,11 @@ import { LightEmitter } from "./lighting/lightEmitter/LightEmitter.js";
 import { PathTracedLightSource } from "./lighting/lightSource/PathTracedLightSource.js";
 
 export class Plane {
-    constructor(planeManager) {
+    constructor(planeManager, pid) {
         this.planeManager = planeManager;
         this.boxes = new Map();
         this.lightEmitters = [];
+        this.pid = 0;
         this.bid = 0;
         this.gid = 0;
         this.tickBoxes = new Set();
