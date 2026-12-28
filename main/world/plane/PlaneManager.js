@@ -28,6 +28,9 @@ export class PlaneManager extends RuntimeComponent {
         this.mouseManager = this.mainManager.inputManager.mouseManager;
         this.canvasManager = this.mainManager.canvasManager;
         this.cameraManager = this.mainManager.cameraManager;
+
+        this.mcc = this.uiManager.manipulationComponent.config();
+        this.lcc = this.uiManager.layerComponent.config();
     }
 
     postConstruct() {
@@ -42,13 +45,12 @@ export class PlaneManager extends RuntimeComponent {
     }
     
     update() {
+        this.flagRoutine();
         if (this.curPlane == -1) 
             return;
 
-        this.mcc = this.uiManager.manipulationComponent.config();
         this.prepareBrushes();
         this.clickRoutine();
-        this.flagRoutine();
         this.planes.forEach((plane) => plane.update());
     }
 
@@ -232,17 +234,8 @@ export class PlaneManager extends RuntimeComponent {
     }
 
     flagRoutine() {
-        switch (this.mcc.flags.align) {
-            case 1:
-                this.alignSquares(Math.round);
-                break;
-            case 2:
-                this.alignSquares(Math.ceil);
-                break;  
-            default:
-                break;
+        if (this.lcc.flags.live == -1) {
+            this.addPlaneAtPosition(0);
         }
-        this.mcc.flags.align = null;
     }
-
 }

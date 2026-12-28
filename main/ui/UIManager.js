@@ -19,8 +19,6 @@ export class UIManager extends RuntimeComponent {
         this.layerComponent = new LayerComponent(this, () => this.topbarConfig[TOPBAR_BLOCK]);
 
         this.components = [this.topBarComponent, this.astronomyAtlasComponent, this.manipulationComponent, this.layerComponent];
-        // this.components = [this.topBarComponent, this.layerComponent];
-
         this.subtreeElements = [
         ]
         

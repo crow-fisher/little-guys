@@ -28,7 +28,7 @@ export class LayerComponent extends Component {
     
     di(mainManager) {
         super.di(mainManager);
-        this.planeManager = mainManager.planeManager;
+        this.planeManager = mainManager.worldManager.planeManager;
     }
 
     gcoFlags() {
@@ -39,15 +39,17 @@ export class LayerComponent extends Component {
         super.update();
         for (let i = 0; i < this.planeManager.planes.length; i++) {
             let plane = this.planeManager.planes[i];
-            if (plane.pid != this.layerElementsContainer[0].pid) {
-                this.layerElementsContainer[i] = new Container(0);
-                this.populateLayerElementContainer(plane, this.layerElementsContainer[i]); 
+            if (plane.pid != this.layerElementsContainer.elements[i]?.pid) {
+                this.layerElementsContainer.elements[i] = new Container(1);
+                this.layerElementsContainer.elements[i].pid = plane.pid;
+                this.populateLayerElementContainer(plane, this.layerElementsContainer.elements[i]); 
             }
         }
     }
 
     populateLayerElementContainer(plane, container) {
-        // fuckin something
+        container.elements.length = 0;
+        container.elements.push(new TextBackground(this.window,() => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .6), .75, "" + plane.pid))
     }
 
 

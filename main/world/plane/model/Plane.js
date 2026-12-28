@@ -8,7 +8,7 @@ export class Plane {
         this.planeManager = planeManager;
         this.boxes = new Map();
         this.lightEmitters = [];
-        this.pid = 0;
+        this.pid = pid;
         this.bid = 0;
         this.gid = 0;
         this.tickBoxes = new Set();
