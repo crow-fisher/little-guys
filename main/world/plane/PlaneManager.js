@@ -17,7 +17,8 @@ export class PlaneManager extends RuntimeComponent {
         this.blockManager = blockManager;
         this.pid = 0; // an incremental 'plane id' assigned to child planes
         this.curPlane = -1; // the 'current' plane the user is working on
-        this.planes = []; 
+        this.planes = new Map();
+        this.planeOrder = [];
 
     }
 
@@ -40,22 +41,23 @@ export class PlaneManager extends RuntimeComponent {
         this.clickIdx = -1;
     }
 
-    addPlaneAtPosition(idx=0) {
-        this.planes.splice(idx, 0, new Plane(this, this.pid++));
+    addPlaneAtPosition(idx = 0, type = 0) {
+        this.planeOrder.splice(idx, 0, this.pid);
+        this.planes.set(this.pid, new Plane(this, this.pid++, type));
     }
-    
+
     update() {
         this.flagRoutine();
-        if (this.curPlane == -1) 
+        if (this.curPlane == -1)
             return;
 
         this.prepareBrushes();
         this.clickRoutine();
-        this.planes.forEach((plane) => plane.update());
+        this.planeOrder.forEach((po) => this.planes.get(po).update());
     }
 
     render() {
-        this.planes.forEach((plane) => plane.render());
+        this.planeOrder.forEach((po) => this.planes.get(po).render());
     }
 
     clickRoutine() {
@@ -79,15 +81,15 @@ export class PlaneManager extends RuntimeComponent {
         }
     }
 
-    activePlane() { 
-        return this.planes[this.curPlane];
+    activePlane() {
+        return this.planes.get(this.curPlane);
     }
 
     brush(box) {
-        if (this.mcc.plane.active == 0) {
+        if (this.activePlane().type == 0) {
             return this.staticBrush(box);
         }
-        if (this.mcc.plane.active == 1) {
+        if (this.activePlane().type == 1) {
             return this.liveBrush(box);
         }
     }
@@ -234,8 +236,11 @@ export class PlaneManager extends RuntimeComponent {
     }
 
     flagRoutine() {
+        if (this.lcc.flags.static == -1) {
+            this.addPlaneAtPosition(0, 0);
+        }
         if (this.lcc.flags.live == -1) {
-            this.addPlaneAtPosition(0);
+            this.addPlaneAtPosition(0, 1);
         }
     }
 }

@@ -14,6 +14,7 @@ import { clamp } from "../../../util/func.js";
 import { ConditionalContainer } from "../../ConditionalContainer.js"
 import { SoilHueSlider } from "../../elements/manipulation/SoilHueSlider.js";
 import { populateManipulationComponentStaticContainer } from "./component/ManipulationComponentStatic.js";
+import { populateManipulationComponentLiveContainer } from "./component/ManipulationComponentLive.js";
 
 export class ManipulationComponent extends Component {
     constructor(uiManager, activeFunc) {
@@ -26,13 +27,14 @@ export class ManipulationComponent extends Component {
 
         this.container.addElement(new TextBackground(this.window, () => this.gcvSizeX(), () => this.ggvdBr2(), "UI_CENTER", () => this.uiManager.getColorNeutral(1, .5), .75, ""))
 
-        this.staticCC = new ConditionalContainer(1, () => true);
-        this.liveCC = new ConditionalContainer(1, () => true);
+        this.staticCC = new ConditionalContainer(1, () => this.planeManager.activePlane()?.type == 0);
+        this.liveCC = new ConditionalContainer(1, () => this.planeManager.activePlane()?.type == 1);
         this.container.addElement(this.staticCC);
         this.container.addElement(this.liveCC);
 
         populateManipulationComponentStaticContainer(this, this.staticCC);
-
+        populateManipulationComponentLiveContainer(this, this.liveCC);
+        
         // this.liveCC.addElement(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER",
         //     () => this.gcoLive().mode == 0, (v) => this.gcoLive().mode = 0,
         //     "soil/dirt", () => "#5c5752", () => "#d3c7bb"));
@@ -107,6 +109,11 @@ export class ManipulationComponent extends Component {
         // let airCC = new ConditionalContainer(1, () => this.gcoLive().mode == 4)
         // this.liveCC.addElement(airCC);
 
+    }
+
+    di(mainManager) {
+        super.di(mainManager);
+        this.planeManager = mainManager.worldManager.planeManager;
     }
 
     gcoPlane() {

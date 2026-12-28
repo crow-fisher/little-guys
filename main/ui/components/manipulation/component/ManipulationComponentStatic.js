@@ -1,3 +1,4 @@
+import { clamp } from "../../../../util/func.js";
 import { ColorActiveColor } from "../../../elements/color/ColorActiveColor.js";
 import { ColorHueSliderWheel } from "../../../elements/color/ColorHueSliderWheel.js";
 import { ColorInputTarget } from "../../../elements/color/ColorInputTarget.js";

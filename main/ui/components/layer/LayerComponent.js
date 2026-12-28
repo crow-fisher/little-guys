@@ -38,12 +38,12 @@ export class LayerComponent extends Component {
 
     update() {
         super.update();
-        for (let i = 0; i < this.planeManager.planes.length; i++) {
-            let plane = this.planeManager.planes[i];
-            if (plane.pid != this.layerElementsContainer.elements[i]?.pid) {
-                this.layerElementsContainer.elements[i] = new Container(1);
-                this.layerElementsContainer.elements[i].pid = plane.pid;
-                this.populateLayerElementContainer(plane, this.layerElementsContainer.elements[i]); 
+        for (let i = 0; i < this.planeManager.planeOrder.length; i++) {
+            let plane = this.planeManager.planes.get(this.planeManager.planeOrder[i]);
+            let planeContainer = (this.layerElementsContainer.elements[i] = this.layerElementsContainer.elements[i] ?? new Container(1));
+            if (plane.pid != planeContainer.pid) {
+                planeContainer.pid = plane.pid;
+                this.populateLayerElementContainer(plane, planeContainer); 
             }
         }
     }
@@ -51,7 +51,8 @@ export class LayerComponent extends Component {
     populateLayerElementContainer(plane, container) {
         container.elements.length = 0;
         container.elements.push(new Toggle(this.window, () => this.gcvSizeX(), () => this.ggvdH1(), "UI_CENTER", 
-        () => this.planeManager.curPlane == plane.pid,() => this.planeManager.curPlane = plane.pid, plane.pid, () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
+        () => this.planeManager.curPlane == plane.pid,() => this.planeManager.curPlane = plane.pid, 
+        plane.pid + "|" + plane.type, () => this.uiManager.getColorInactive(1, 1), () => this.uiManager.getColorActive(1, 1)));
     }
 
 
